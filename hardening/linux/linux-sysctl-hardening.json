@@ -1,0 +1,56 @@
+{
+  "slug": "linux-sysctl-hardening",
+  "name": "Harden Kernel Network Parameters",
+  "description": "Applies kernel-level network hardening via sysctl by enabling SYN flood protection, disabling ICMP redirects, enabling reverse path filtering, disabling IP forwarding, and ignoring ICMP broadcast requests.",
+  "risk_level": "medium",
+  "risk_score": 4,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "hardening",
+    "kernel"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-sysctl-write-config",
+      "name": "Write Hardening sysctl Config",
+      "description": "Creates a sysctl configuration file with hardened network parameters.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-sysctl-create-hardening-conf",
+          "name": "Create Hardening sysctl Config",
+          "command": "printf '# OS Stack Network Hardening\\nnet.ipv4.tcp_syncookies = 1\\nnet.ipv4.conf.all.accept_redirects = 0\\nnet.ipv4.conf.default.accept_redirects = 0\\nnet.ipv4.conf.all.send_redirects = 0\\nnet.ipv4.conf.default.send_redirects = 0\\nnet.ipv4.conf.all.rp_filter = 1\\nnet.ipv4.conf.default.rp_filter = 1\\nnet.ipv4.ip_forward = 0\\nnet.ipv4.icmp_echo_ignore_broadcasts = 1\\nnet.ipv4.conf.all.log_martians = 1\\nnet.ipv4.conf.default.log_martians = 1\\n' > /etc/sysctl.d/99-os-hardening.conf",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-sysctl-apply",
+      "name": "Apply sysctl Settings",
+      "description": "Loads the new sysctl configuration to apply kernel parameter changes immediately.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-sysctl-reload",
+          "name": "Reload sysctl",
+          "command": "sysctl --system",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

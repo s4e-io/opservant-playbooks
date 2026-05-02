@@ -1,0 +1,38 @@
+{
+  "slug": "linux-set-session-timeout",
+  "name": "Set Global Session Timeout",
+  "description": "Sets the TMOUT variable in /etc/profile to automatically log out users after 15 minutes (900 seconds) of inactivity.",
+  "risk_level": "low",
+  "risk_score": 3,
+  "timeout_seconds": 30,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "configuration",
+    "users"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-set-tmout",
+      "name": "Configure TMOUT",
+      "description": "Appends TMOUT definition to the global profile.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-echo-tmout",
+          "name": "Append TMOUT=900 to profile",
+          "command": "echo 'TMOUT=900\\nreadonly TMOUT\\nexport TMOUT' >> /etc/profile",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "rollback_command": "sed -i '/TMOUT=900/d; /readonly TMOUT/d; /export TMOUT/d' /etc/profile",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

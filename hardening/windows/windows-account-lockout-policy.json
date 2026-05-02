@@ -1,0 +1,97 @@
+{
+  "slug": "windows-account-lockout-policy",
+  "name": "Configure Account Lockout Policy",
+  "description": "Configures account lockout policy to protect against brute-force attacks by locking accounts after 5 failed login attempts for 30 minutes, with the failed attempt counter resetting after 30 minutes.",
+  "risk_level": "medium",
+  "risk_score": 4,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "authentication"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-lockout-threshold",
+      "name": "Set Lockout Threshold",
+      "description": "Locks the account after 5 failed login attempts.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-set-lockout-threshold",
+          "name": "Set Lockout After 5 Attempts",
+          "command": "net accounts /lockoutthreshold:5",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "net accounts /lockoutthreshold:0",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-lockout-duration",
+      "name": "Set Lockout Duration",
+      "description": "Sets account lockout duration to 30 minutes.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-set-lockout-duration",
+          "name": "Set Lockout Duration to 30 Minutes",
+          "command": "net accounts /lockoutduration:30",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "net accounts /lockoutduration:0",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-lockout-window",
+      "name": "Set Lockout Observation Window",
+      "description": "Resets the failed login counter after 30 minutes.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-set-lockout-window",
+          "name": "Set Observation Window to 30 Minutes",
+          "command": "net accounts /lockoutwindow:30",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "net accounts /lockoutwindow:30",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-lockout-verify",
+      "name": "Verify Lockout Policy",
+      "description": "Displays current lockout policy settings.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-verify-lockout",
+          "name": "Show Lockout Policy",
+          "command": "net accounts",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

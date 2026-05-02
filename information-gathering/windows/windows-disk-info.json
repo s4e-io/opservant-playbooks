@@ -1,0 +1,294 @@
+{
+  "slug": "windows-disk-info",
+  "name": "Windows Disk Information Playbook",
+  "description": "Collect comprehensive disk and storage information on Windows systems using PowerShell, WMI, and system commands",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 100,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "disk",
+    "storage"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-disk-basic",
+      "name": "Disk Basic Information Collection",
+      "description": "Collect basic disk usage and volume information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-disk-volumes",
+          "name": "Volume Information",
+          "description": "Get volume information using PowerShell Get-Volume",
+          "command": "powershell -c 'Get-Volume | Select-Object DriveLetter, FileSystemLabel, FileSystem, DriveType, HealthStatus, OperationalStatus, SizeRemaining, Size | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-disk-logical-drives",
+          "name": "Logical Drive Information",
+          "description": "Get logical drive information using WMI Win32_LogicalDisk",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_LogicalDisk | Select-Object DeviceID, Description, FileSystem, Size, FreeSpace, VolumeName, DriveType, Compressed, MediaType | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-disk-physical",
+      "name": "Physical Disk Information Collection",
+      "description": "Collect physical disk and drive information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-disk-physical-s",
+          "name": "Physical Disk Information",
+          "description": "Get physical disk information using PowerShell Get-PhysicalDisk",
+          "command": "powershell -c 'Get-PhysicalDisk | Select-Object DeviceId, FriendlyName, MediaType, BusType, HealthStatus, OperationalStatus, Size, AllocatedSize, PhysicalSectorSize, LogicalSectorSize, SpindleSpeed | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-disk-wmi-drives",
+          "name": "WMI Disk Drive Information",
+          "description": "Get disk drive information using WMI Win32_DiskDrive",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_DiskDrive | Select-Object DeviceID, Model, Manufacturer, SerialNumber, Size, MediaType, InterfaceType, Partitions, BytesPerSector, SectorsPerTrack, TracksPerCylinder, TotalCylinders, TotalHeads, TotalSectors, TotalTracks | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-disk-partition",
+      "name": "Disk Partition Information Collection",
+      "description": "Collect partition and disk layout information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-disk-partition",
+          "name": "Partition Information",
+          "description": "Get partition information using PowerShell Get-Partition",
+          "command": "powershell -c 'Get-Partition | Select-Object DiskNumber, PartitionNumber, DriveLetter, Size, Offset, Type, IsActive, IsBoot, IsSystem, IsHidden | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-disk-wmi-partitions",
+          "name": "WMI Disk Partition Information",
+          "description": "Get partition information using WMI Win32_DiskPartition",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_DiskPartition | Select-Object DeviceID, Index, DiskIndex, Size, StartingOffset, BlockSize, Bootable, BootPartition, PrimaryPartition, Type, Description | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-disk-filesystem",
+      "name": "Filesystem Information Collection",
+      "description": "Collect filesystem and mount point information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-disk-filesystem",
+          "name": "Filesystem Information",
+          "description": "Get filesystem information using fsutil",
+          "command": "powershell -c 'fsutil fsinfo drives; Write-Host ''=== Filesystem Info ===''; Get-PSDrive -PSProvider FileSystem | Where-Object {$_.Root -match ''^[A-Z]:''} | ForEach-Object { Write-Host (''Drive '' + $_.Root); fsutil fsinfo volumeinfo $_.Root 2>&1 | Out-String -Width 4096 }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-disk-usage-dir",
+          "name": "Disk Usage Information",
+          "description": "Get disk usage for all drives using dir command",
+          "command": "powershell -c 'Get-PSDrive -PSProvider FileSystem | Where-Object {$_.Root -match ''^[A-Z]:''} | ForEach-Object { Write-Host (''=== Drive '' + $_.Root + '' ===''); $output = cmd /c (''dir '' + $_.Root + '' 2>nul''); $output | Select-String ''bytes free'' } | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-disk-performance",
+      "name": "Disk Performance Information Collection",
+      "description": "Collect disk performance and I/O statistics",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-disk-performance-counters",
+          "name": "Disk Performance Counters",
+          "description": "Get disk performance counters using CIM",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_PerfFormattedData_PerfDisk_PhysicalDisk | Select-Object Name, DiskReadsPerSec, DiskWritesPerSec, DiskReadBytesPerSec, DiskWriteBytesPerSec, PercentDiskTime, AvgDiskQueueLength, AvgDiskReadQueueLength, AvgDiskWriteQueueLength | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-disk-logical-counters",
+          "name": "Logical Disk Performance Counters",
+          "description": "Get logical disk performance counters using CIM",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_PerfFormattedData_PerfDisk_LogicalDisk | Select-Object Name, PercentFreeSpace, FreeMegabytes, PercentDiskReadTime, PercentDiskWriteTime, PercentDiskTime, DiskReadsPerSec, DiskWritesPerSec | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-disk-health",
+      "name": "Disk Health and SMART Information",
+      "description": "Collect disk health and SMART status information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-disk-health-status",
+          "name": "Disk Health Status",
+          "description": "Get disk health status using PowerShell Get-PhysicalDisk",
+          "command": "powershell -c 'Get-PhysicalDisk | Select-Object DeviceId, FriendlyName, HealthStatus, OperationalStatus, Usage, MediaType | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-disk-storage-reliability-counters",
+          "name": "Storage Reliability Counters",
+          "description": "Get storage reliability counters using PowerShell Get-StorageReliabilityCounter",
+          "command": "powershell -c 'try { $disks = Get-PhysicalDisk -ErrorAction Stop; $results = @(); foreach ($disk in $disks) { try { $reliability = $disk | Get-StorageReliabilityCounter -ErrorAction Stop; $results += $reliability } catch { $results += [PSCustomObject]@{DeviceId=$disk.DeviceId; FriendlyName=$disk.FriendlyName; Note=''Storage reliability counters not supported for this disk''} } }; if ($results.Count -gt 0) { $results | Select-Object DeviceId, FriendlyName, Temperature, ReadErrorsTotal, WriteErrorsTotal, PowerOnHours, StartStopCycleCount, WearPercentage, Note | Format-List | Out-String -Width 4096 } else { Write-Output ''No storage reliability data available'' } } catch { Write-Output ''Storage reliability counters not available on this system'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-disk-system",
+      "name": "System Disk Information Collection",
+      "description": "Collect system-level disk information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-disk-system-storage",
+          "name": "System Information Storage",
+          "description": "Get storage information using systeminfo command",
+          "command": "powershell -c 'systeminfo | Select-String -Pattern ''Total Physical Memory|Available Physical Memory|Virtual Memory|Page File'' | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-disk-drive-details",
+          "name": "Disk Drive Detailed Information",
+          "description": "Get disk drive information using PowerShell WMI",
+          "command": "powershell -c 'Get-WmiObject Win32_DiskDrive | Select-Object DeviceID, Model, Size, MediaType, InterfaceType, Status | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-disk-complete",
+      "name": "Complete Disk Information Collection",
+      "description": "Collect complete disk system information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-disk-storage-subsystem",
+          "name": "Storage Subsystem Information",
+          "description": "Get storage subsystem information using PowerShell",
+          "command": "powershell -c 'Get-StorageSubSystem | Select-Object FriendlyName, HealthStatus, OperationalStatus, Model, Manufacturer | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-disk-event-logs",
+          "name": "Disk-Related Event Logs",
+          "description": "Get recent disk-related events from system event log",
+          "command": "powershell -c 'try { $events = Get-EventLog -LogName System -Source ''disk'' -Newest 10 -ErrorAction Stop 2>&1; if ($events) { $events | Select-Object TimeGenerated, EntryType, Source, EventID, Message | Format-List | Out-String -Width 4096 } else { Write-Output ''No disk-related events found in System log'' } } catch { Write-Output ''No disk-related events found or log source not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-disk-show-completion-summary",
+      "name": "Display Collection Summary",
+      "description": "Show summary of collected Windows disk information",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "windows-disk-result-summary-windows",
+          "name": "Display Windows Disk Collection Summary",
+          "description": "Show summary of collected Windows disk information",
+          "command": "powershell -c 'Write-Output ''=== WINDOWS DISK INFORMATION COLLECTION COMPLETE ===''; Write-Output ''''; Write-Output ''Summary:''; Write-Output ''Comprehensive Windows disk information collected using PowerShell, WMI, and system commands''; Write-Output ''- Volume Information: Get-Volume (drive letters, filesystems, health)''; Write-Output ''- Logical Drives: Get-WmiObject Win32_LogicalDisk''; Write-Output ''- Physical Disks: Get-PhysicalDisk (hardware details, health status)''; Write-Output ''- WMI Disk Drives: Get-WmiObject Win32_DiskDrive''; Write-Output ''- Partition Info: Get-Partition and Win32_DiskPartition''; Write-Output ''- Filesystem Info: fsutil fsinfo (volume details and drives)''; Write-Output ''- Disk Usage: dir command for all drives''; Write-Output ''- Performance Counters: PhysicalDisk and LogicalDisk counters''; Write-Output ''- Health Status: Get-PhysicalDisk health and operational status''; Write-Output ''- Reliability Counters: Get-StorageReliabilityCounter (SMART data)''; Write-Output ''- System Info: systeminfo storage-related information''; Write-Output ''- Disk Info: PowerShell WMI Win32_DiskDrive''; Write-Output ''- Storage Subsystem: Get-StorageSubSystem information''; Write-Output ''- Event Logs: Recent disk-related system events''; Write-Output ''''; Write-Output ''=== WINDOWS DISK COLLECTION COMPLETE ==='''",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "slug": "windows-ram-info",
+  "name": "Windows RAM Information Playbook",
+  "description": "Collect comprehensive RAM and memory information on Windows systems using PowerShell, WMI, and system commands",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 100,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "ram",
+    "memory"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-ram-basic",
+      "name": "RAM Basic Information Collection",
+      "description": "Collect basic RAM size and configuration information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-ram-wmi-physical",
+          "name": "Physical Memory Information from WMI",
+          "description": "Get physical memory information using WMI Win32_PhysicalMemory",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_PhysicalMemory | Select-Object BankLabel, Capacity, Speed, Manufacturer, PartNumber, SerialNumber, DeviceLocator, MemoryType, TypeDetail, FormFactor | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-ram-computer",
+          "name": "Memory Information from Get-ComputerInfo",
+          "description": "Get memory information using PowerShell Get-ComputerInfo",
+          "command": "powershell -c 'Get-ComputerInfo | Select-Object TotalPhysicalMemory, CsTotalPhysicalMemory, CsPhyicallyInstalledMemory, OsTotalVisibleMemorySize, OsFreePhysicalMemory | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-ram-detailed",
+      "name": "Detailed Memory Information Collection",
+      "description": "Collect detailed memory statistics and configuration",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-ram-memory-array",
+          "name": "Memory Array Information",
+          "description": "Get memory array information using WMI Win32_PhysicalMemoryArray",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_PhysicalMemoryArray | Select-Object Tag, MaxCapacity, MemoryDevices, Use, Location, ErrorCorrection, ErrorInfo, ErrorInfoDescription | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-ram-system",
+          "name": "Memory Information from systeminfo",
+          "description": "Get memory information using systeminfo command",
+          "command": "powershell -c 'systeminfo | Select-String -Pattern ''Total Physical Memory|Available Physical Memory|Virtual Memory|Page File'' | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-ram-performance",
+      "name": "Memory Performance Information Collection",
+      "description": "Collect memory performance counters and usage statistics",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-ram-performance-counters",
+          "name": "Memory Performance Counters",
+          "description": "Get memory performance counters using PowerShell CIM",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_PerfFormattedData_PerfOS_Memory | Select-Object Name, AvailableBytes, CommittedBytes, PercentCommittedBytesInUse, PoolNonpagedBytes, PoolPagedBytes, CacheBytes, CacheFaultsPersec | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-ram-wmi-os",
+          "name": "Memory Information from Win32_OperatingSystem",
+          "description": "Get memory information using WMI Win32_OperatingSystem",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_OperatingSystem | Select-Object TotalVisibleMemorySize, FreePhysicalMemory, TotalVirtualMemorySize, FreeVirtualMemory, SizeStoredInPagingFiles, FreeSpaceInPagingFiles | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-ram-virtual-memory",
+      "name": "Virtual Memory and Pagefile Information Collection",
+      "description": "Collect virtual memory and pagefile usage information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-ram-pagefile-usage",
+          "name": "Pagefile Usage Information",
+          "description": "Get pagefile usage using WMI Win32_PageFileUsage",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_PageFileUsage | Select-Object Name, AllocatedBaseSize, CurrentUsage, PeakUsage, TempPageFile | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-ram-pagefile-setting",
+          "name": "Pagefile Settings Information",
+          "description": "Get pagefile settings using WMI Win32_PageFileSetting",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_PageFileSetting | Select-Object Name, InitialSize, MaximumSize, SettingID | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-ram-usage",
+      "name": "Process Memory Usage Information Collection",
+      "description": "Collect memory usage by processes and applications",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "windows-ram-memory",
+          "name": "Process Memory Usage",
+          "description": "Get memory usage by processes using PowerShell Get-Process",
+          "command": "powershell -c 'Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 15 ProcessName, Id, WorkingSet, VirtualMemorySize, PagedMemorySize, NonpagedSystemMemorySize | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-ram-tasklist-memory",
+          "name": "Memory Usage from tasklist",
+          "description": "Get memory usage using tasklist command",
+          "command": "powershell -c 'tasklist /fo csv | ConvertFrom-Csv | Sort-Object {[int]($_.MemUsage -replace ''[^0-9]'','''')} -Descending | Select-Object -First 15 | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 8,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-ram-cache",
+      "name": "Memory Cache Information Collection",
+      "description": "Collect system cache and buffer information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-ram-cache-counters",
+          "name": "Cache Performance Counters",
+          "description": "Get cache performance counters using CIM",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_PerfFormattedData_PerfOS_Cache | Select-Object Name, DataFlushesPerSec, DataFlushPagesPerSec, DataMapHitsPercent, DataMapsPerSec, FastReadsPerSec, LazyWriteFlushesPerSec, ReadAheadsPerSec | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-ram-wmi-cache",
+          "name": "Cache Memory from WMI",
+          "description": "Get cache memory information using WMI",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_PerfRawData_PerfOS_Cache | Select-Object Name, DataFlushesPerSec, DataMapHitsPercent, DataMapsPerSec, FastReadsPerSec, LazyWriteFlushesPerSec | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-ram-system",
+      "name": "System Memory Configuration Information",
+      "description": "Collect system-level memory configuration and limits",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "windows-ram-memory-slots",
+          "name": "Memory Slot Information",
+          "description": "Get memory slot and configuration information",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_SystemSlot | Where-Object {$_.SlotDesignation -like ''*DIMM*'' -or $_.SlotDesignation -like ''*Memory*''} | Select-Object SlotDesignation, CurrentUsage, Status, MaxDataWidth, ConnectorType | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-ram-physical-memory",
+          "name": "Physical Memory Chip Information",
+          "description": "Get memory chip information using PowerShell WMI",
+          "command": "powershell -c 'Get-WmiObject Win32_PhysicalMemory | Select-Object Capacity, Speed, Manufacturer, PartNumber, DeviceLocator, BankLabel | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-ram-show-completion-summary",
+      "name": "Display Collection Summary",
+      "description": "Show summary of collected Windows RAM information",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "windows-ram-result-summary-windows",
+          "name": "Display Windows RAM Collection Summary",
+          "description": "Show summary of collected Windows RAM information",
+          "command": "powershell -c 'Write-Host ''=== WINDOWS RAM INFORMATION COLLECTION COMPLETE ==='' ; Write-Host '''' ; Write-Host ''Summary:'' ; Write-Host ''Comprehensive Windows RAM information collected using PowerShell, WMI, and system commands'' ; Write-Host ''- Basic Info: Get-WmiObject Win32_PhysicalMemory, Get-ComputerInfo'' ; Write-Host ''- Detailed Info: Win32_PhysicalMemoryArray, systeminfo memory info'' ; Write-Host ''- Performance: Get-Counter Memory counters, Win32_OperatingSystem'' ; Write-Host ''- Virtual Memory: Win32_PageFileUsage, Win32_PageFileSetting'' ; Write-Host ''- Process Usage: Get-Process memory stats, tasklist memory usage'' ; Write-Host ''- Cache Info: Cache performance counters, Win32_PerfRawData_PerfOS_Cache'' ; Write-Host ''- System Config: Win32_SystemSlot memory slots, PowerShell Win32_PhysicalMemory'' ; Write-Host '''' ; Write-Host ''=== WINDOWS RAM COLLECTION COMPLETE ==='''",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

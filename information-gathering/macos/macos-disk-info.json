@@ -1,0 +1,283 @@
+{
+  "slug": "macos-disk-info",
+  "name": "macOS Disk Information Collection",
+  "description": "Collect comprehensive disk and storage information on macOS systems using df, diskutil, system_profiler, and mount commands, outputting structured JSON",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 90,
+  "supported_os": [
+    "macos",
+    "darwin"
+  ],
+  "target_tags": [
+    "macos",
+    "disk",
+    "storage"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-disk-basic",
+      "name": "Disk Basic Information Collection",
+      "description": "Collect basic disk usage and filesystem information",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "macos-disk-usage-df",
+          "name": "Disk Usage Information",
+          "description": "Get disk usage for all mounted filesystems",
+          "command": "df -h",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-disk-usage-detailed",
+          "name": "Detailed Disk Usage",
+          "description": "Get detailed disk usage with inode information",
+          "command": "df -hi",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-disk-list",
+      "name": "Disk List and Partition Information",
+      "description": "Collect disk list and partition information using diskutil",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "macos-disk-util-list",
+          "name": "Disk List Information",
+          "description": "Get list of all disks and partitions",
+          "command": "diskutil list",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-disk-util-list-physical",
+          "name": "Physical Disk List",
+          "description": "Get list of physical disks only",
+          "command": "diskutil list physical",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-disk-detailed",
+      "name": "Detailed Disk Information Collection",
+      "description": "Collect detailed information for each disk",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "macos-disk-0",
+          "name": "Primary Disk Information",
+          "description": "Get detailed information for primary disk (disk0)",
+          "command": "diskutil info disk0 2>/dev/null || echo 'disk0 not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-disk-root-volume",
+          "name": "Root Volume Information",
+          "description": "Get detailed information for root volume",
+          "command": "diskutil info / 2>/dev/null || echo 'root volume info not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-disk-mount",
+      "name": "Mounted Filesystem Information",
+      "description": "Collect information about mounted filesystems",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "macos-disk-mount",
+          "name": "Mounted Filesystems",
+          "description": "Get information about all mounted filesystems",
+          "command": "mount",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-disk-mount-type",
+          "name": "Mounted Filesystems by Type",
+          "description": "Get mounted filesystems filtered by common types",
+          "command": "mount | grep -E '(apfs|hfs|msdos|exfat|ntfs)'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-disk-hardware",
+      "name": "Disk Hardware Information Collection",
+      "description": "Collect physical disk hardware information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "macos-disk-storage-hardware",
+          "name": "Storage Hardware Information",
+          "description": "Get detailed storage hardware information using system_profiler",
+          "command": "system_profiler SPStorageDataType",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-disk-serial-ata",
+          "name": "Serial-ATA Information",
+          "description": "Get Serial-ATA device information if available",
+          "command": "system_profiler SPSerialATADataType 2>/dev/null || echo 'No Serial-ATA devices found'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-disk-apfs",
+      "name": "APFS Container and Volume Information",
+      "description": "Collect APFS-specific container and volume information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "macos-disk-apfs-containers",
+          "name": "APFS Container Information",
+          "description": "Get APFS container information",
+          "command": "diskutil apfs list 2>/dev/null || echo 'No APFS containers found'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-disk-apfs-volumes",
+          "name": "APFS Volume Information",
+          "description": "Get detailed APFS volume information for main container",
+          "command": "diskutil apfs listVolumeGroups 2>/dev/null || echo 'No APFS volume groups found'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-disk-performance",
+      "name": "Disk Performance and I/O Information",
+      "description": "Collect disk performance and I/O statistics",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "macos-disk-iostat",
+          "name": "Disk I/O Statistics",
+          "description": "Get disk I/O statistics using iostat",
+          "command": "iostat -d 1 2 2>/dev/null || echo 'iostat not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-disk-activity",
+          "name": "Current Disk Activity",
+          "description": "Get current disk activity using top command",
+          "command": "top -l 1 | grep -E '(Disks|Networks)' | head -5",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-disk-complete",
+      "name": "Complete Disk Information Collection",
+      "description": "Collect complete disk system information",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "macos-disk-smart-status",
+          "name": "Disk SMART Status",
+          "description": "Get SMART status for primary disk if available",
+          "command": "diskutil info disk0 | grep -i smart 2>/dev/null || echo 'SMART status not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-disk-show-completion-summary",
+      "name": "Display Collection Summary",
+      "description": "Show summary of collected macOS disk information",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "macos-disk-result-summary-macos",
+          "name": "Display macOS Disk Collection Summary",
+          "description": "Show summary of collected macOS disk information",
+          "command": "echo '=== macOS DISK INFORMATION COLLECTION COMPLETE ===' && echo '' && echo 'Summary:' && echo \"Comprehensive macOS disk information collected using df, diskutil, system_profiler, mount, and iostat\" && echo \"- Disk Usage: df -h (filesystem usage and capacity)\" && echo \"- Detailed Usage: df -hi (with inode information)\" && echo \"- Disk List: diskutil list (all disks and partitions)\" && echo \"- Physical Disks: diskutil list physical\" && echo \"- Disk Details: diskutil info disk0 and diskutil info /\" && echo \"- Mount Info: mount (mounted filesystems and options)\" && echo \"- Mount Types: mount | grep (apfs|hfs|msdos|exfat|ntfs)\" && echo \"- Storage Hardware: system_profiler SPStorageDataType\" && echo \"- SATA Info: system_profiler SPSerialATADataType\" && echo \"- APFS Containers: diskutil apfs list\" && echo \"- APFS Volumes: diskutil apfs listVolumeGroups\" && echo \"- I/O Statistics: iostat -d 1 2\" && echo \"- Disk Activity: top -l 1 | grep Disks\" && echo \"- Diskutil Activity: diskutil activity\" && echo \"- SMART Status: diskutil info disk0 | grep SMART\" && echo '' && echo '=== macOS DISK COLLECTION COMPLETE ==='",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

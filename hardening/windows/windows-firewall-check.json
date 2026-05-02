@@ -1,0 +1,59 @@
+{
+  "slug": "windows-firewall-check",
+  "name": "Windows Firewall Status Check",
+  "description": "Checks the status of all three Windows Firewall profiles (Domain, Private, Public) and reports whether each is enabled or disabled.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "firewall"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-network-firewall-status",
+      "name": "Check All Firewall Profiles",
+      "description": "Queries the status of Domain, Private, and Public firewall profiles.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-fw-domain-status",
+          "name": "Check Domain Profile",
+          "command": "netsh advfirewall show domainprofile",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-fw-private-status",
+          "name": "Check Private Profile",
+          "command": "netsh advfirewall show privateprofile",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-fw-public-status",
+          "name": "Check Public Profile",
+          "command": "netsh advfirewall show publicprofile",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1710 @@
+{
+  "slug": "windows-network-info",
+  "name": "Windows Network Information Collection",
+  "description": "Comprehensive network information gathering for Windows systems including interfaces, routing, DNS, firewall, services, hardware details, and performance metrics. Enhanced version 2.0 with extensive network diagnostics.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 180,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "network",
+    "diagnostics",
+    "windows"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-network-basic",
+      "name": "Basic Network Information",
+      "description": "Collect basic network configuration including hostname, IP addresses, and network interfaces",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-hostname",
+          "name": "Get system hostname",
+          "description": "Get system hostname",
+          "command": "hostname",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 3,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-computer",
+          "name": "Get computer system information",
+          "description": "Get computer system information",
+          "command": "powershell -c 'try { $info = Get-ComputerInfo -ErrorAction Stop | Select-Object CsName, CsDomain, CsDNSHostName, CsDomainRole; if ($info) { $info | Format-List | Out-String -Width 4096 } else { Write-Output ''Computer information not available'' } } catch { Write-Output ''Unable to retrieve computer information'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ipconfig-all",
+          "name": "Display all network adapter configuration",
+          "description": "Display all network adapter configuration",
+          "command": "ipconfig /all",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netadapter-status",
+          "name": "Get network adapter status",
+          "description": "Get network adapter status",
+          "command": "powershell -c '$adapters = Get-NetAdapter -ErrorAction SilentlyContinue; if ($adapters) { $adapters | Format-Table Name, Status, LinkSpeed, MacAddress -AutoSize | Out-String -Width 4096 } else { Write-Output ''No network adapters found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netipaddress-all",
+          "name": "Get all IP addresses",
+          "description": "Get all IP addresses",
+          "command": "powershell -c '$allIPs = Get-NetIPAddress -ErrorAction SilentlyContinue; if ($allIPs) { $allIPs | Format-Table InterfaceAlias, IPAddress, PrefixLength, AddressFamily -AutoSize | Out-String -Width 4096 } else { Write-Output ''No IP addresses configured'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-interface-details",
+      "name": "Network Interface Details",
+      "description": "Gather detailed information about all network interfaces",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-netadapter-details",
+          "name": "Detailed network adapter information",
+          "description": "Detailed network adapter information",
+          "command": "powershell -c '$adapterDetails = Get-NetAdapter -ErrorAction SilentlyContinue; if ($adapterDetails) { $adapterDetails | Format-List * | Out-String -Width 4096 } else { Write-Output ''No detailed network adapter information available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netadapter-hardware",
+          "name": "Network adapter hardware info",
+          "description": "Network adapter hardware info",
+          "command": "powershell -c '$hwInfo = Get-NetAdapterHardwareInfo -ErrorAction SilentlyContinue; if ($hwInfo) { $hwInfo | Format-List | Out-String -Width 4096 } else { Write-Output ''No network adapter hardware information available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netadapter-binding",
+          "name": "Network adapter protocol bindings",
+          "description": "Network adapter protocol bindings",
+          "command": "powershell -c '$bindings = Get-NetAdapterBinding -ErrorAction SilentlyContinue; if ($bindings) { $bindings | Format-Table Name, DisplayName, ComponentID, Enabled -AutoSize | Out-String -Width 4096 } else { Write-Output ''No network adapter bindings found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netipinterface",
+          "name": "IP interface configuration",
+          "description": "IP interface configuration",
+          "command": "powershell -c '$ipInterfaces = Get-NetIPInterface -ErrorAction SilentlyContinue; if ($ipInterfaces) { $ipInterfaces | Format-Table InterfaceAlias, AddressFamily, ConnectionState, Dhcp -AutoSize | Out-String -Width 4096 } else { Write-Output ''No IP interface configuration available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-wmic-nicconfig",
+          "name": "Network adapter configuration (WMIC)",
+          "description": "Network adapter configuration (WMIC)",
+          "command": "powershell -c '$nicConfig = Get-CimInstance -ClassName Win32_NetworkAdapterConfiguration | Where-Object {$_.IPEnabled -eq $true}; if ($nicConfig) { $nicConfig | Select-Object Description, IPAddress, MACAddress, DHCPEnabled, DNSServerSearchOrder | Format-List | Out-String -Width 4096 } else { Write-Output ''No IP-enabled network adapter configurations found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-routing",
+      "name": "Routing Information",
+      "description": "Collect IPv4 and IPv6 routing tables and default gateway information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-route-print",
+          "name": "Display routing table",
+          "description": "Display routing table",
+          "command": "route print",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netroute-ipv4",
+          "name": "Get IPv4 routes",
+          "description": "Get IPv4 routes",
+          "command": "powershell -c '$routeIPv4 = Get-NetRoute -AddressFamily IPv4 -ErrorAction SilentlyContinue; if ($routeIPv4) { $routeIPv4 | Format-Table DestinationPrefix, NextHop, RouteMetric, InterfaceAlias -AutoSize | Out-String -Width 4096 } else { Write-Output ''No IPv4 routes found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netroute-ipv6",
+          "name": "Get IPv6 routes",
+          "description": "Get IPv6 routes",
+          "command": "powershell -c '$routeIPv6 = Get-NetRoute -AddressFamily IPv6 -ErrorAction SilentlyContinue; if ($routeIPv6) { $routeIPv6 | Format-Table DestinationPrefix, NextHop, RouteMetric, InterfaceAlias -AutoSize | Out-String -Width 4096 } else { Write-Output ''No IPv6 routes found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-default-gateway",
+          "name": "Get default gateway",
+          "description": "Get default gateway",
+          "command": "powershell -c '$defGw = Get-NetRoute -DestinationPrefix ''0.0.0.0/0'' -ErrorAction SilentlyContinue; if ($defGw) { $defGw | Format-Table DestinationPrefix, NextHop, InterfaceAlias -AutoSize | Out-String -Width 4096 } else { Write-Output ''No default gateway configured'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-dns-configuration",
+      "name": "DNS Configuration",
+      "description": "Gather DNS resolver configuration and nameserver information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-dns-client-settings",
+          "name": "DNS client server addresses",
+          "description": "DNS client server addresses",
+          "command": "powershell -c '$dnsServers = Get-DnsClientServerAddress -ErrorAction SilentlyContinue; if ($dnsServers) { $dnsServers | Format-Table InterfaceAlias, AddressFamily, ServerAddresses -AutoSize | Out-String -Width 4096 } else { Write-Output ''No DNS server addresses configured'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-dns-client-cache",
+          "name": "DNS client cache",
+          "description": "DNS client cache",
+          "command": "powershell -c '$dnsCache = Get-DnsClientCache -ErrorAction SilentlyContinue; if ($dnsCache) { $dnsCache | Format-Table Entry, Name, Data -AutoSize | Select-Object -First 50 | Out-String -Width 4096 } else { Write-Output ''DNS cache is empty'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ipconfig-displaydns",
+          "name": "Display DNS resolver cache",
+          "description": "Display DNS resolver cache",
+          "command": "powershell -c 'ipconfig /displaydns | Select-String -Pattern ''Record Name|A (Host) Record|AAAA Record'' -Context 0,1 | Select-Object -First 100 | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-hosts-file",
+          "name": "Display hosts file",
+          "description": "Display hosts file",
+          "command": "powershell -c 'try { $content = Get-Content $env:SystemRoot\\System32\\drivers\\etc\\hosts -ErrorAction Stop; if ($content) { $content | Out-String -Width 4096 } else { Write-Output ''Hosts file is empty'' } } catch { Write-Output ''Unable to read hosts file'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-firewall-rules",
+      "name": "Firewall Rules",
+      "description": "Collect Windows Firewall configuration and rules",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-firewall-profiles",
+          "name": "Windows Firewall profiles",
+          "description": "Windows Firewall profiles",
+          "command": "powershell -c '$fwProfiles = Get-NetFirewallProfile -ErrorAction SilentlyContinue; if ($fwProfiles) { $fwProfiles | Format-Table Name, Enabled, DefaultInboundAction, DefaultOutboundAction -AutoSize | Out-String -Width 4096 } else { Write-Output ''No firewall profiles found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-network-firewall-rules-inbound",
+          "name": "Inbound firewall rules (enabled)",
+          "description": "Inbound firewall rules (enabled)",
+          "command": "powershell -c '$fwInbound = Get-NetFirewallRule -Direction Inbound -Enabled True -ErrorAction SilentlyContinue; if ($fwInbound) { $fwInbound | Format-Table DisplayName, Action, Protocol -AutoSize | Select-Object -First 50 | Out-String -Width 4096 } else { Write-Output ''No enabled inbound firewall rules found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-network-firewall-rules-outbound",
+          "name": "Outbound firewall rules (enabled)",
+          "description": "Outbound firewall rules (enabled)",
+          "command": "powershell -c '$fwOutbound = Get-NetFirewallRule -Direction Outbound -Enabled True -ErrorAction SilentlyContinue; if ($fwOutbound) { $fwOutbound | Format-Table DisplayName, Action, Protocol -AutoSize | Select-Object -First 50 | Out-String -Width 4096 } else { Write-Output ''No enabled outbound firewall rules found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-network-firewall-settings",
+          "name": "Windows Firewall settings",
+          "description": "Windows Firewall settings",
+          "command": "netsh advfirewall show allprofiles",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-arp-neighbor-cache",
+      "name": "ARP and Neighbor Cache",
+      "description": "Display ARP cache and IPv6 neighbor discovery information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-arp-table",
+          "name": "ARP cache table",
+          "description": "ARP cache table",
+          "command": "arp -a",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netneighbor-ipv4",
+          "name": "IPv4 neighbor cache",
+          "description": "IPv4 neighbor cache",
+          "command": "powershell -c '$neighIPv4 = Get-NetNeighbor -AddressFamily IPv4 -ErrorAction SilentlyContinue; if ($neighIPv4) { $neighIPv4 | Format-Table InterfaceAlias, IPAddress, LinkLayerAddress, State -AutoSize | Out-String -Width 4096 } else { Write-Output ''IPv4 neighbor cache is empty'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netneighbor-ipv6",
+          "name": "IPv6 neighbor cache",
+          "description": "IPv6 neighbor cache",
+          "command": "powershell -c '$neighIPv6 = Get-NetNeighbor -AddressFamily IPv6 -ErrorAction SilentlyContinue; if ($neighIPv6) { $neighIPv6 | Format-Table InterfaceAlias, IPAddress, LinkLayerAddress, State -AutoSize | Out-String -Width 4096 } else { Write-Output ''IPv6 neighbor cache is empty'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-statistics",
+      "name": "Network Statistics",
+      "description": "Collect network interface statistics and error counters",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-netstat-statistics",
+          "name": "Network protocol statistics",
+          "description": "Network protocol statistics",
+          "command": "netstat -s",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-interface-errors",
+          "name": "Network interface errors",
+          "description": "Network interface errors",
+          "command": "powershell -c '$ifErrors = Get-NetAdapterStatistics -ErrorAction SilentlyContinue; if ($ifErrors) { $ifErrors | Format-List Name, *Error*, *Discard* | Out-String -Width 4096 } else { Write-Output ''No network adapter statistics available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-performance-counters",
+          "name": "Network interface performance counters",
+          "description": "Network interface performance counters",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_PerfFormattedData_Tcpip_NetworkInterface | Select-Object Name, BytesTotalPerSec, PacketsPerSec, BytesReceivedPerSec, BytesSentPerSec, PacketsReceivedPerSec, PacketsSentPerSec, CurrentBandwidth | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-listening-services",
+      "name": "Listening Services",
+      "description": "Display all listening network services and open ports",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-nettcpconnection-listen",
+          "name": "TCP listening connections",
+          "description": "TCP listening connections",
+          "command": "powershell -c '$tcpListen = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue; if ($tcpListen) { $tcpListen | Format-Table LocalAddress, LocalPort, OwningProcess -AutoSize | Out-String -Width 4096 } else { Write-Output ''No TCP listening connections found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netudpendpoint",
+          "name": "UDP endpoints",
+          "description": "UDP endpoints",
+          "command": "powershell -c '$udpEnd = Get-NetUDPEndpoint -ErrorAction SilentlyContinue; if ($udpEnd) { $udpEnd | Format-Table LocalAddress, LocalPort, OwningProcess -AutoSize | Out-String -Width 4096 } else { Write-Output ''No UDP endpoints found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-mapping",
+          "name": "Process to network port mapping",
+          "description": "Process to network port mapping",
+          "command": "netstat -ano",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-interface-advanced-config",
+      "name": "Advanced Interface Configuration",
+      "description": "Gather MTU, offload settings, and advanced interface parameters",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-netipinterface-mtu",
+          "name": "MTU settings for interfaces",
+          "description": "MTU settings for interfaces",
+          "command": "powershell -c '$mtuSettings = Get-NetIPInterface -ErrorAction SilentlyContinue; if ($mtuSettings) { $mtuSettings | Format-Table InterfaceAlias, AddressFamily, NlMtu -AutoSize | Out-String -Width 4096 } else { Write-Output ''No MTU settings available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netadapter-offload",
+          "name": "Network adapter offload settings",
+          "description": "Network adapter offload settings",
+          "command": "powershell -c '$offload = Get-NetAdapterAdvancedProperty | Where-Object {$_.DisplayName -like ''*Offload*''}; if ($offload) { $offload | Format-Table Name, DisplayName, DisplayValue -AutoSize | Out-String -Width 4096 } else { Write-Output ''No offload settings found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netadapter-rsc",
+          "name": "Receive Side Coalescing (RSC)",
+          "description": "Receive Side Coalescing (RSC)",
+          "command": "powershell -c '$rsc = Get-NetAdapterRsc -ErrorAction SilentlyContinue; if ($rsc) { $rsc | Format-Table Name, IPv4Enabled, IPv6Enabled -AutoSize | Out-String -Width 4096 } else { Write-Output ''No RSC configuration available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netadapter-rss",
+          "name": "Receive Side Scaling (RSS)",
+          "description": "Receive Side Scaling (RSS)",
+          "command": "powershell -c '$rss = Get-NetAdapterRss -ErrorAction SilentlyContinue; if ($rss) { $rss | Format-Table Name, Enabled, NumberOfReceiveQueues -AutoSize | Out-String -Width 4096 } else { Write-Output ''No RSS configuration available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netadapter-qos",
+          "name": "QoS settings",
+          "description": "QoS settings",
+          "command": "powershell -c '$qos = Get-NetQosPolicy -ErrorAction SilentlyContinue; if ($qos) { $qos | Format-Table Name, Template, IPProtocol -AutoSize | Out-String -Width 4096 } else { Write-Output ''No QoS policies configured'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netadapter-jumbo",
+          "name": "Jumbo frame settings",
+          "description": "Jumbo frame settings",
+          "command": "powershell -c '$jumbo = Get-NetAdapterAdvancedProperty -DisplayName ''Jumbo*'' -ErrorAction SilentlyContinue; if ($jumbo) { $jumbo | Format-Table Name, DisplayName, DisplayValue -AutoSize | Out-String -Width 4096 } else { Write-Output ''No jumbo frame settings found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-dhcp-ip-configuration",
+      "name": "DHCP and IP Configuration",
+      "description": "Display DHCP lease information and dynamic IP configuration",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-ipconfig-dhcp",
+          "name": "DHCP configuration",
+          "description": "DHCP configuration",
+          "command": "powershell -c 'ipconfig /all | Select-String -Pattern ''DHCP|Lease'' | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netipaddress-dhcp",
+          "name": "DHCP-assigned IP addresses",
+          "description": "DHCP-assigned IP addresses",
+          "command": "powershell -c '$dhcpAddr = Get-NetIPAddress | Where-Object {$_.PrefixOrigin -eq ''Dhcp''}; if ($dhcpAddr) { $dhcpAddr | Format-Table InterfaceAlias, IPAddress, PrefixLength -AutoSize | Out-String -Width 4096 } else { Write-Output ''No DHCP-assigned IP addresses found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-dhcp-client",
+          "name": "DHCP client information",
+          "description": "DHCP client information",
+          "command": "powershell -c '$dhcpInfo = Get-CimInstance -ClassName Win32_NetworkAdapterConfiguration | Where-Object {$_.DHCPEnabled -eq $true}; if ($dhcpInfo) { $dhcpInfo | Select-Object Description, DHCPServer, DHCPLeaseObtained, DHCPLeaseExpires | Format-List | Out-String -Width 4096 } else { Write-Output ''No DHCP-enabled adapters found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netipinterface-dhcp",
+          "name": "DHCP-enabled interfaces",
+          "description": "DHCP-enabled interfaces",
+          "command": "powershell -c '$dhcpInt = Get-NetIPInterface | Where-Object {$_.Dhcp -eq ''Enabled''}; if ($dhcpInt) { $dhcpInt | Format-Table InterfaceAlias, AddressFamily, Dhcp -AutoSize | Out-String -Width 4096 } else { Write-Output ''No DHCP-enabled interfaces found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ipconfig-renew",
+          "name": "Show DHCP lease information",
+          "description": "Show DHCP lease information",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_NetworkAdapterConfiguration | Where-Object {$_.DHCPEnabled -eq $true} | Select-Object Description, DHCPServer, DHCPLeaseObtained, DHCPLeaseExpires | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-profiles",
+      "name": "Network Profiles and Locations",
+      "description": "Display network profiles and connection profiles",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-profile-list",
+          "name": "Network connection profiles",
+          "description": "Network connection profiles",
+          "command": "powershell -c '$profiles = Get-NetConnectionProfile -ErrorAction SilentlyContinue; if ($profiles) { $profiles | Format-Table Name, InterfaceAlias, NetworkCategory, IPv4Connectivity, IPv6Connectivity -AutoSize | Out-String -Width 4096 } else { Write-Output ''No network connection profiles found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-wifi-profiles",
+          "name": "WiFi profiles",
+          "description": "WiFi profiles",
+          "command": "powershell -c 'try { $result = netsh wlan show profiles 2>&1; if ($LASTEXITCODE -eq 0) { $result | Out-String } else { Write-Output ''WiFi service not running or no WiFi adapter available'' } } catch { Write-Output ''WiFi service not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-config-files",
+      "name": "Network Configuration Registry",
+      "description": "Display network configuration from registry",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-tcpip-pa-eters",
+          "name": "TCP/IP parameters from registry",
+          "description": "TCP/IP parameters from registry",
+          "command": "reg query HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-adapters-registry",
+          "name": "Network adapters from registry",
+          "description": "Network adapters from registry",
+          "command": "powershell -c 'reg query ''HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4D36E972-E325-11CE-BFC1-08002BE10318}'' /s | Select-String -Pattern ''DriverDesc|NetCfgInstanceId'' | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-interfaces-registry",
+          "name": "Network interfaces registry",
+          "description": "Network interfaces registry",
+          "command": "reg query HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-ipv6-specific",
+      "name": "IPv6 Specific Information",
+      "description": "Gather detailed IPv6 configuration and status",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-ipv6-addresses",
+          "name": "IPv6 addresses",
+          "description": "IPv6 addresses",
+          "command": "powershell -c '$ipv6Addr = Get-NetIPAddress -AddressFamily IPv6 -ErrorAction SilentlyContinue; if ($ipv6Addr) { $ipv6Addr | Format-Table InterfaceAlias, IPAddress, PrefixLength, Type -AutoSize | Out-String -Width 4096 } else { Write-Output ''No IPv6 addresses configured'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ipv6-interface-config",
+          "name": "IPv6 interface configuration",
+          "description": "IPv6 interface configuration",
+          "command": "netsh interface ipv6 show interface",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ipv6-status",
+          "name": "IPv6 global configuration",
+          "description": "IPv6 global configuration",
+          "command": "netsh interface ipv6 show global",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-multicast-advanced-stats",
+      "name": "Multicast and Advanced Statistics",
+      "description": "Display multicast group memberships and advanced network statistics",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-netstat-multicast",
+          "name": "Multicast statistics",
+          "description": "Multicast statistics",
+          "command": "powershell -c '$result = netstat -s | Select-String -Pattern ''Multicast''; if ($result) { $result | Out-String -Width 4096 } else { Write-Output ''No multicast statistics available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-igmp-s",
+          "name": "IGMP multicast groups",
+          "description": "IGMP multicast groups",
+          "command": "netsh interface ipv4 show joins",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ipv6-multicast",
+          "name": "IPv6 multicast groups",
+          "description": "IPv6 multicast groups",
+          "command": "netsh interface ipv6 show joins",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-winsock-catalog",
+          "name": "Winsock catalog providers",
+          "description": "Winsock catalog providers",
+          "command": "powershell -c '$output = netsh winsock show catalog 2>&1 | Out-String -Width 4096; $output.Split(\"`n\") | Select-Object -First 50 | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-socket-connection-details",
+      "name": "Socket and Connection Details",
+      "description": "Detailed socket information and established connections",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-established-connections",
+          "name": "Established TCP connections",
+          "description": "Established TCP connections",
+          "command": "powershell -c '$estab = Get-NetTCPConnection -State Established -ErrorAction SilentlyContinue; if ($estab) { $estab | Format-Table LocalAddress, LocalPort, RemoteAddress, RemotePort, State, OwningProcess -AutoSize | Out-String -Width 4096 } else { Write-Output ''No established TCP connections found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-connection-states",
+          "name": "TCP connection states summary",
+          "description": "TCP connection states summary",
+          "command": "powershell -c '$connStates = Get-NetTCPConnection -ErrorAction SilentlyContinue; if ($connStates) { $connStates | Group-Object -Property State | Format-Table Name, Count -AutoSize | Out-String -Width 4096 } else { Write-Output ''No TCP connections found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-power-management",
+      "name": "Network Power Management",
+      "description": "Display power management settings for network interfaces",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-adapter-power-settings",
+          "name": "Network adapter power management",
+          "description": "Network adapter power management",
+          "command": "powershell -c '$power = Get-NetAdapter | Get-NetAdapterPowerManagement -ErrorAction SilentlyContinue; if ($power) { $power | Format-Table Name, WakeOnMagicPacket, WakeOnPattern -AutoSize | Out-String -Width 4096 } else { Write-Output ''No power management settings available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-power-policy",
+          "name": "Network adapter power policy",
+          "description": "Network adapter power policy",
+          "command": "powershell -c '$pwrPolicy = Get-CimInstance -ClassName MSPower_DeviceEnable -Namespace root/wmi -ErrorAction SilentlyContinue; if ($pwrPolicy) { $pwrPolicy | Format-Table InstanceName, Enable -AutoSize | Out-String -Width 4096 } else { Write-Output ''No power policy information available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-wol-settings",
+          "name": "Wake-on-LAN configuration",
+          "description": "Wake-on-LAN configuration",
+          "command": "powershell -c '$wol = Get-NetAdapterAdvancedProperty -DisplayName ''*Wake*'' -ErrorAction SilentlyContinue; if ($wol) { $wol | Format-Table Name, DisplayName, DisplayValue -AutoSize | Out-String -Width 4096 } else { Write-Output ''No Wake-on-LAN settings found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-energy-efficient-ethernet",
+          "name": "Energy Efficient Ethernet settings",
+          "description": "Energy Efficient Ethernet settings",
+          "command": "powershell -c '$eee = Get-NetAdapterAdvancedProperty -DisplayName ''*EEE*'', ''*Energy*'' -ErrorAction SilentlyContinue; if ($eee) { $eee | Format-Table Name, DisplayName, DisplayValue -AutoSize | Out-String -Width 4096 } else { Write-Output ''No Energy Efficient Ethernet settings found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-ntp-time-sync",
+      "name": "Time Synchronization",
+      "description": "Display Windows Time service and NTP configuration",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-w32tm-status",
+          "name": "Windows Time service status",
+          "description": "Windows Time service status",
+          "command": "powershell -c 'try { $result = w32tm /query /status 2>&1; if ($LASTEXITCODE -eq 0) { $result | Out-String -Width 4096 } else { Write-Output ''Windows Time service not running or not configured'' | Out-String -Width 4096 } } catch { Write-Output ''Windows Time service not available'' | Out-String -Width 4096 }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-w32tm-config",
+          "name": "Windows Time configuration",
+          "description": "Windows Time configuration",
+          "command": "powershell -c 'try { $result = w32tm /query /configuration 2>&1; if ($LASTEXITCODE -eq 0) { $result | Out-String -Width 4096 } else { Write-Output ''Windows Time service not running or not configured'' | Out-String -Width 4096 } } catch { Write-Output ''Windows Time service not available'' | Out-String -Width 4096 }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-w32tm-peers",
+          "name": "Time synchronization peers",
+          "description": "Time synchronization peers",
+          "command": "powershell -c 'try { $result = w32tm /query /peers 2>&1; if ($LASTEXITCODE -eq 0) { $result | Out-String -Width 4096 } else { Write-Output ''Windows Time service not running or no peers configured'' | Out-String -Width 4096 } } catch { Write-Output ''Windows Time service not available'' | Out-String -Width 4096 }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-advanced-interface-details",
+      "name": "Advanced Interface Details",
+      "description": "Gather driver information and physical layer details",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-adapter-driver",
+          "name": "Network adapter driver information",
+          "description": "Network adapter driver information",
+          "command": "powershell -c '$driverInfo = Get-NetAdapter -ErrorAction SilentlyContinue; if ($driverInfo) { $driverInfo | Format-List Name, DriverVersion, DriverDate, DriverProvider, DriverDescription | Out-String -Width 4096 } else { Write-Output ''No network adapter driver information available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-pnp-devices",
+          "name": "PnP network devices",
+          "description": "PnP network devices",
+          "command": "powershell -c '$pnpDevices = Get-PnpDevice -Class Net -ErrorAction SilentlyContinue; if ($pnpDevices) { $pnpDevices | Format-Table FriendlyName, Status, InstanceId -AutoSize | Out-String -Width 4096 } else { Write-Output ''No PnP network devices found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-vlan-interfaces",
+          "name": "VLAN interface configuration",
+          "description": "VLAN interface configuration",
+          "command": "powershell -c '$vlan = Get-NetAdapterAdvancedProperty -DisplayName ''*VLAN*'' -ErrorAction SilentlyContinue; if ($vlan) { $vlan | Format-Table Name, DisplayName, DisplayValue -AutoSize | Out-String -Width 4096 } else { Write-Output ''No VLAN configuration found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-wireless",
+      "name": "Wireless Network Information",
+      "description": "Gather WiFi and wireless network details",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-wlan-interfaces",
+          "name": "WLAN interfaces",
+          "description": "WLAN interfaces",
+          "command": "powershell -c 'try { $result = netsh wlan show interfaces 2>&1; if ($LASTEXITCODE -eq 0) { $result | Out-String -Width 4096 } else { Write-Output ''WiFi service not running or no WiFi adapter available'' } } catch { Write-Output ''WiFi service not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-wlan-s",
+          "name": "Available wireless networks",
+          "description": "Available wireless networks",
+          "command": "powershell -c 'try { $result = netsh wlan show networks mode=bssid 2>&1; if ($LASTEXITCODE -eq 0) { $result | Out-String -Width 4096 } else { Write-Output ''WiFi service not running or no WiFi adapter available'' } } catch { Write-Output ''WiFi service not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-wlan-drivers",
+          "name": "WLAN driver information",
+          "description": "WLAN driver information",
+          "command": "powershell -c 'try { $result = netsh wlan show drivers 2>&1; if ($LASTEXITCODE -eq 0) { $result | Out-String -Width 4096 } else { Write-Output ''WiFi service not running or no WiFi adapter available'' } } catch { Write-Output ''WiFi service not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-wifi-adapter-settings",
+          "name": "WiFi adapter advanced settings",
+          "description": "WiFi adapter advanced settings",
+          "command": "powershell -c '$wifi = Get-NetAdapter | Where-Object {$_.InterfaceDescription -like ''*Wireless*'' -or $_.InterfaceDescription -like ''*Wi-Fi*''}; if ($wifi) { $wifi | Get-NetAdapterAdvancedProperty | Format-Table -AutoSize | Out-String -Width 4096 } else { Write-Output ''No WiFi adapters found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-hardware",
+      "name": "Network Hardware Information",
+      "description": "Display network hardware and PCI device information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-adapters-wmi",
+          "name": "Network adapters via WMI",
+          "description": "Network adapters via WMI",
+          "command": "powershell -c '$wmiAdapters = Get-CimInstance -ClassName Win32_NetworkAdapter | Where-Object {$_.NetConnectionStatus -ne $null}; if ($wmiAdapters) { $wmiAdapters | Select-Object Name, Manufacturer, MACAddress, Speed, NetConnectionStatus | Format-List | Out-String -Width 4096 } else { Write-Output ''No network adapters found via WMI'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-pci-devices",
+          "name": "PCI network devices",
+          "description": "PCI network devices",
+          "command": "powershell -c '$pciDev = Get-PnpDevice -Class Net -Status OK -ErrorAction SilentlyContinue; if ($pciDev) { $pciDev | Format-List FriendlyName, InstanceId, Manufacturer | Out-String -Width 4096 } else { Write-Output ''No PCI network devices found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-usb-devices",
+          "name": "USB network devices",
+          "description": "USB network devices",
+          "command": "powershell -c '$usb = Get-PnpDevice | Where-Object {$_.InstanceId -like ''*USB*'' -and $_.Class -eq ''Net''}; if ($usb) { $usb | Format-Table FriendlyName, Status -AutoSize | Out-String -Width 4096 } else { Write-Output ''No USB network devices found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-adapter-physical",
+          "name": "Physical adapter information",
+          "description": "Physical adapter information",
+          "command": "powershell -c '$physAdapt = Get-NetAdapterHardwareInfo -ErrorAction SilentlyContinue; if ($physAdapt) { $physAdapt | Format-List Name, Segment, Bus, Device, Function | Out-String -Width 4096 } else { Write-Output ''No physical adapter information available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-vpn-remote-access",
+      "name": "VPN and Remote Access",
+      "description": "Display VPN connections and remote access configuration",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-vpn-connections",
+          "name": "VPN connection profiles",
+          "description": "VPN connection profiles",
+          "command": "powershell -c 'try { $vpn = Get-VpnConnection -ErrorAction Stop; if ($vpn) { $vpn | Format-Table Name, ServerAddress, ConnectionStatus, TunnelType -AutoSize | Out-String -Width 4096 } else { Write-Output ''No VPN connections configured'' } } catch { Write-Output ''No VPN connections configured'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ras-connections",
+          "name": "RAS/VPN connection status",
+          "description": "RAS/VPN connection status",
+          "command": "rasdial",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 3,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-vpn-adapters",
+          "name": "Virtual network adapters",
+          "description": "Virtual network adapters",
+          "command": "powershell -c '$virtual = Get-NetAdapter -InterfaceDescription ''*VPN*'', ''*TAP*'', ''*Virtual*'' -ErrorAction SilentlyContinue; if ($virtual) { $virtual | Format-Table Name, InterfaceDescription, Status -AutoSize | Out-String -Width 4096 } else { Write-Output ''No virtual network adapters found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-performance",
+      "name": "Network Performance Metrics",
+      "description": "Gather network performance and bandwidth information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-interface-speed-duplex",
+          "name": "Interface speed and duplex",
+          "description": "Interface speed and duplex",
+          "command": "powershell -c '$ifSpeed = Get-NetAdapter -ErrorAction SilentlyContinue; if ($ifSpeed) { $ifSpeed | Format-Table Name, LinkSpeed, FullDuplex, MediaConnectionState -AutoSize | Out-String -Width 4096 } else { Write-Output ''No network adapters found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-bandwidth-usage",
+          "name": "Current bandwidth usage",
+          "description": "Current bandwidth usage",
+          "command": "powershell -c '$bandwidth = Get-Counter ''\\Network Interface(*)\\Bytes Total/sec'' -ErrorAction SilentlyContinue; if ($bandwidth) { $bandwidth | Select-Object -ExpandProperty CounterSamples | Format-Table Path, CookedValue -AutoSize | Out-String -Width 4096 } else { Write-Output ''No bandwidth counters available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-smb-shares",
+      "name": "SMB and Network Shares",
+      "description": "Display SMB configuration and network shares",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-smb-client-config",
+          "name": "SMB client configuration",
+          "description": "SMB client configuration",
+          "command": "powershell -c '$smbConfig = Get-SmbClientConfiguration -ErrorAction SilentlyContinue; if ($smbConfig) { $smbConfig | Format-List | Out-String -Width 4096 } else { Write-Output ''SMB client configuration not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-smb-connections",
+          "name": "Active SMB connections",
+          "description": "Active SMB connections",
+          "command": "powershell -c 'try { $smb = Get-SmbConnection -ErrorAction Stop; if ($smb) { $smb | Format-Table ServerName, ShareName, UserName, Dialect -AutoSize | Out-String -Width 4096 } else { Write-Output ''No active SMB connections'' } } catch { Write-Output ''No active SMB connections'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-shares",
+          "name": "Shared folders",
+          "description": "Shared folders",
+          "command": "net share",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-mapped-drives",
+          "name": "Mapped network drives",
+          "description": "Mapped network drives",
+          "command": "net use",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-certificates",
+      "name": "Network Certificates and SSL/TLS",
+      "description": "Collect SSL/TLS certificates, trusted root CAs, and certificate store information",
+      "timeout_seconds": 40,
+      "actions": [
+        {
+          "slug": "windows-network-cert-personal-store",
+          "name": "List certificates in Personal store",
+          "description": "List certificates in Personal store",
+          "command": "powershell -c '$certs = Get-ChildItem -Path Cert:\\LocalMachine\\My; if ($certs) { $certs | Format-List Subject, Issuer, NotBefore, NotAfter, Thumbprint | Out-String -Width 4096 } else { Write-Output ''No certificates found in Personal store'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-cert-trusted-roots",
+          "name": "List trusted root certificates",
+          "description": "List trusted root certificates",
+          "command": "powershell -c '$rootCerts = Get-ChildItem -Path Cert:\\LocalMachine\\Root -ErrorAction SilentlyContinue; if ($rootCerts) { $rootCerts | Select-Object Subject, Issuer, NotAfter, Thumbprint | Format-Table -AutoSize | Select-Object -First 20 | Out-String -Width 4096 } else { Write-Output ''No root certificates found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-cert-intermediate-ca",
+          "name": "List intermediate CA certificates",
+          "description": "List intermediate CA certificates",
+          "command": "powershell -c '$caCerts = Get-ChildItem -Path Cert:\\LocalMachine\\CA -ErrorAction SilentlyContinue; if ($caCerts) { $caCerts | Select-Object Subject, Issuer, NotAfter, Thumbprint | Format-Table -AutoSize | Select-Object -First 20 | Out-String -Width 4096 } else { Write-Output ''No intermediate CA certificates found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-proxy-configuration",
+      "name": "Proxy and WinHTTP Configuration",
+      "description": "Collect system proxy settings, WinHTTP configuration, and browser proxy settings",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-network-winhttp-proxy",
+          "name": "Get WinHTTP proxy settings",
+          "description": "Get WinHTTP proxy settings",
+          "command": "netsh winhttp show proxy",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ie-proxy-enable",
+          "name": "Get Internet Explorer proxy settings",
+          "description": "Get Internet Explorer proxy settings",
+          "command": "powershell -c 'reg query ''HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings'' /v ProxyEnable | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ie-proxy-server",
+          "name": "Get proxy server address",
+          "description": "Get proxy server address",
+          "command": "powershell -c '$result = reg query ''HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings'' /v ProxyServer 2>&1; if ($LASTEXITCODE -ne 0) { Write-Output ''ProxyServer not set'' | Out-String -Width 4096 } else { $result | Out-String -Width 4096 }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-system-proxy-config",
+          "name": "Get system-wide proxy configuration",
+          "description": "Get system-wide proxy configuration",
+          "command": "powershell -c 'Get-ItemProperty -Path ''HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings'' | Select-Object ProxyEnable, ProxyServer, ProxyOverride | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-wins-netbios",
+      "name": "WINS and NetBIOS Information",
+      "description": "Collect WINS configuration, NetBIOS name cache, and NetBIOS statistics",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-network-netbios-name-cache",
+          "name": "Display NetBIOS name cache",
+          "description": "Display NetBIOS name cache",
+          "command": "powershell -c 'try { $nbtPath = \"$env:SystemRoot\\System32\\nbtstat.exe\"; if (Test-Path $nbtPath) { & $nbtPath -c 2>&1 | Out-String -Width 4096 } else { Write-Output \"NetBIOS command (nbtstat) not available on this system\" } } catch { Write-Output \"NetBIOS command not available: $($_.Exception.Message)\" }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netbios-registered-names",
+          "name": "List NetBIOS registered names",
+          "description": "List NetBIOS registered names",
+          "command": "powershell -c 'try { $nbtPath = \"$env:SystemRoot\\System32\\nbtstat.exe\"; if (Test-Path $nbtPath) { & $nbtPath -n 2>&1 | Out-String -Width 4096 } else { Write-Output \"NetBIOS command (nbtstat) not available on this system\" } } catch { Write-Output \"NetBIOS command not available: $($_.Exception.Message)\" }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netbios-statistics",
+          "name": "NetBIOS statistics",
+          "description": "NetBIOS statistics",
+          "command": "powershell -c 'try { $nbtPath = \"$env:SystemRoot\\System32\\nbtstat.exe\"; if (Test-Path $nbtPath) { & $nbtPath -s 2>&1 | Out-String -Width 4096 } else { Write-Output \"NetBIOS command (nbtstat) not available on this system\" } } catch { Write-Output \"NetBIOS command not available: $($_.Exception.Message)\" }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-netbios-tcpip-config",
+          "name": "NetBIOS over TCP/IP configuration",
+          "description": "NetBIOS over TCP/IP configuration",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_NetworkAdapterConfiguration | Where-Object {$_.IPEnabled -eq $true} | Select-Object Description, TcpipNetbiosOptions | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-diagnostics",
+      "name": "Network Diagnostics Tools",
+      "description": "Run network connectivity tests and diagnostics to key endpoints",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "windows-network-test-dns-connectivity",
+          "name": "Test connectivity to DNS server",
+          "description": "Test connectivity to DNS server",
+          "command": "powershell -c 'Test-NetConnection -ComputerName 8.8.8.8 -InformationLevel Detailed | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-test-internet-connectivity",
+          "name": "Test connectivity to internet",
+          "description": "Test connectivity to internet",
+          "command": "powershell -c 'Test-NetConnection -ComputerName www.google.com -Port 443 | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-services-status",
+      "name": "Network Services Status",
+      "description": "Check status of critical network-related Windows services",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-dns-client-service",
+          "name": "DNS Client service status",
+          "description": "DNS Client service status",
+          "command": "powershell -c '$dnsSvc = Get-Service -Name Dnscache -ErrorAction SilentlyContinue; if ($dnsSvc) { $dnsSvc | Format-List Name, DisplayName, Status, StartType | Out-String -Width 4096 } else { Write-Output ''DNS Client service not found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-dhcp-client-service",
+          "name": "DHCP Client service status",
+          "description": "DHCP Client service status",
+          "command": "powershell -c '$dhcpSvc = Get-Service -Name Dhcp -ErrorAction SilentlyContinue; if ($dhcpSvc) { $dhcpSvc | Format-List Name, DisplayName, Status, StartType | Out-String -Width 4096 } else { Write-Output ''DHCP Client service not found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-nla-service",
+          "name": "Network Location Awareness service",
+          "description": "Network Location Awareness service",
+          "command": "powershell -c '$nlaSvc = Get-Service -Name NlaSvc -ErrorAction SilentlyContinue; if ($nlaSvc) { $nlaSvc | Format-List Name, DisplayName, Status, StartType | Out-String -Width 4096 } else { Write-Output ''Network Location Awareness service not found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-firewall-service",
+          "name": "Windows Firewall service status",
+          "description": "Windows Firewall service status",
+          "command": "powershell -c '$fwSvc = Get-Service -Name MpsSvc -ErrorAction SilentlyContinue; if ($fwSvc) { $fwSvc | Format-List Name, DisplayName, Status, StartType | Out-String -Width 4096 } else { Write-Output ''Windows Firewall service not found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-all-services",
+          "name": "List all network-related services",
+          "description": "List all network-related services",
+          "command": "powershell -c '$netServices = Get-Service | Where-Object {$_.DisplayName -like ''*network*'' -or $_.DisplayName -like ''*DNS*'' -or $_.DisplayName -like ''*DHCP*''}; if ($netServices) { $netServices | Format-Table Name, DisplayName, Status, StartType -AutoSize | Out-String -Width 4096 } else { Write-Output ''No network-related services found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-advanced-tcp-pa",
+      "name": "Advanced TCP/IP Parameters",
+      "description": "Collect advanced TCP/IP stack settings from registry and system configuration",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-network-tcp-global-pa-eters",
+          "name": "TCP Global Parameters",
+          "description": "TCP Global Parameters",
+          "command": "powershell -c '$tcpSettings = Get-NetTCPSetting -ErrorAction SilentlyContinue; if ($tcpSettings) { $tcpSettings | Format-List | Out-String -Width 4096 } else { Write-Output ''TCP settings not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-tcp-offload-settings",
+          "name": "TCP Offload settings",
+          "description": "TCP Offload settings",
+          "command": "powershell -c '$tcpOffload = Get-NetAdapterChecksumOffload -ErrorAction SilentlyContinue; if ($tcpOffload) { $tcpOffload | Format-Table Name, *Enabled -AutoSize | Out-String -Width 4096 } else { Write-Output ''No TCP offload settings available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-tcp-registry-pa",
+          "name": "IPv4 TCP/IP Parameters from registry",
+          "description": "IPv4 TCP/IP Parameters from registry",
+          "command": "powershell -c '$result = reg query HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters 2>&1; if ($LASTEXITCODE -eq 0) { $result | Out-String -Width 4096 } else { Write-Output ''TCP/IP parameters registry key not accessible'' | Out-String -Width 4096 }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-lso-configuration",
+          "name": "Large Send Offload (LSO) configuration",
+          "description": "Large Send Offload (LSO) configuration",
+          "command": "powershell -c '$lso = Get-NetAdapterLso -ErrorAction SilentlyContinue; if ($lso) { $lso | Format-Table Name, *Enabled, *Bytes -AutoSize | Out-String -Width 4096 } else { Write-Output ''No LSO configuration available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-bridge-teaming",
+      "name": "Network Bridge and Teaming",
+      "description": "Collect information about network bridges and NIC teaming configurations",
+      "timeout_seconds": 40,
+      "actions": [
+        {
+          "slug": "windows-network-bridge-adapters",
+          "name": "List network bridge adapters",
+          "description": "List network bridge adapters",
+          "command": "powershell -c '$bridges = Get-NetAdapter | Where-Object {$_.InterfaceDescription -like ''*Bridge*''}; if ($bridges) { $bridges | Format-Table Name, InterfaceDescription, Status -AutoSize | Out-String -Width 4096 } else { Write-Output ''No network bridge adapters found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-nic-teaming-config",
+          "name": "NIC teaming configuration",
+          "description": "NIC teaming configuration",
+          "command": "powershell -c 'try { $teams = Get-NetLbfoTeam -ErrorAction Stop; if ($teams) { $teams | Out-String -Width 4096 } else { Write-Output ''No NIC teams configured'' } } catch { Write-Output ''No NIC teams configured'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-nic-team-members",
+          "name": "NIC team members",
+          "description": "NIC team members",
+          "command": "powershell -c 'try { $members = Get-NetLbfoTeamMember -ErrorAction Stop; if ($members) { $members | Out-String -Width 4096 } else { Write-Output ''No NIC team members found'' } } catch { Write-Output ''No NIC team members found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-extended-netsh-config",
+      "name": "Extended Network Shell Configuration",
+      "description": "Advanced netsh commands for detailed interface and protocol information",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-network-ipv4-subinterfaces",
+          "name": "Interface IPv4 statistics",
+          "description": "Interface IPv4 statistics",
+          "command": "netsh interface ipv4 show subinterfaces",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ipv6-subinterfaces",
+          "name": "Interface IPv6 statistics",
+          "description": "Interface IPv6 statistics",
+          "command": "netsh interface ipv6 show subinterfaces",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ipv4-addresses-detail",
+          "name": "IP address configuration details",
+          "description": "IP address configuration details",
+          "command": "netsh interface ipv4 show addresses",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ipv4-dns-servers",
+          "name": "DNS server addresses per interface",
+          "description": "DNS server addresses per interface",
+          "command": "netsh interface ipv4 show dnsservers",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-event-logs",
+      "name": "Network Event Logs",
+      "description": "Collect recent network-related events from Windows Event Log",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-network-profile-events",
+          "name": "Recent network connection events",
+          "description": "Recent network connection events",
+          "command": "powershell -c 'try { $events = Get-WinEvent -FilterHashtable @{LogName=''Microsoft-Windows-NetworkProfile/Operational''; Level=4} -MaxEvents 10 -ErrorAction Stop; if ($events) { $events | Format-Table TimeCreated, Id, Message -AutoSize | Out-String -Width 4096 } else { Write-Output ''No network profile events found'' } } catch { Write-Output ''No network profile events found or log not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-network-dhcp-client-events",
+          "name": "DHCP client events",
+          "description": "DHCP client events",
+          "command": "powershell -c 'try { $events = Get-WinEvent -FilterHashtable @{LogName=''Microsoft-Windows-Dhcp-Client/Operational''} -MaxEvents 10 -ErrorAction Stop; if ($events) { $events | Format-Table TimeCreated, Id, Message -AutoSize | Out-String -Width 4096 } else { Write-Output ''No DHCP client events found'' } } catch { Write-Output ''No DHCP client events found or log not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-network-dns-client-events",
+          "name": "DNS client events",
+          "description": "DNS client events",
+          "command": "powershell -c 'try { $events = Get-WinEvent -FilterHashtable @{LogName=''Microsoft-Windows-DNS-Client/Operational''} -MaxEvents 10 -ErrorAction Stop; if ($events) { $events | Format-Table TimeCreated, Id, Message -AutoSize | Out-String -Width 4096 } else { Write-Output ''No DNS client events found'' } } catch { Write-Output ''No DNS client events found or log not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-network-ipsec-security",
+      "name": "IPsec and Network Security",
+      "description": "Collect IPsec policies, connection security rules, and network security configuration",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-network-ipsec-mainmode-rules",
+          "name": "IPsec main mode rules",
+          "description": "IPsec main mode rules",
+          "command": "powershell -c 'try { $rules = Get-NetIPsecMainModeRule -ErrorAction Stop; if ($rules) { $rules | Out-String -Width 4096 } else { Write-Output ''No IPsec main mode rules configured'' } } catch { Write-Output ''No IPsec main mode rules configured'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-ipsec-quickmode-rules",
+          "name": "IPsec quick mode rules",
+          "description": "IPsec quick mode rules",
+          "command": "powershell -c 'try { $rules = Get-NetIPsecQuickModeRule -ErrorAction Stop; if ($rules) { $rules | Out-String -Width 4096 } else { Write-Output ''No IPsec quick mode rules configured'' } } catch { Write-Output ''No IPsec quick mode rules configured'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-network-connection-security-rules",
+          "name": "Connection security rules",
+          "description": "Connection security rules",
+          "command": "powershell -c '$rules = Get-NetFirewallRule | Where-Object {$_.DisplayGroup -like ''*Connection Security*''}; if ($rules) { $rules | Format-Table DisplayName, Enabled, Direction, Action -AutoSize | Out-String -Width 4096 } else { Write-Output ''No connection security rules configured'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-network-ipsec-security-associations",
+          "name": "IPsec security associations",
+          "description": "IPsec security associations",
+          "command": "powershell -c '$output = netsh ipsec dynamic show all 2>&1 | Out-String -Width 4096; if ($LASTEXITCODE -ne 0 -and $output -like ''*requires elevation*'') { Write-Output ''IPsec information requires administrator privileges'' } else { $output }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

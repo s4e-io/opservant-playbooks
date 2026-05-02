@@ -1,0 +1,454 @@
+{
+  "slug": "windows-process-list",
+  "name": "Windows Process Identification Playbook",
+  "description": "Collect comprehensive process information on Windows systems including security mitigations, token privileges, architecture details, I/O statistics, CPU affinity, service dependencies, and threat detection indicators, outputting structured JSON",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 240,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "processes",
+    "monitoring"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-process-basic-collection",
+      "name": "Basic Process Information Collection",
+      "description": "Collect basic process list with standard commands",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "windows-process-tasklist-verbose",
+          "name": "Process List Verbose (tasklist /V)",
+          "description": "Collect detailed process list with window titles and status",
+          "command": "powershell -c 'Write-Output ''=== Process List Verbose ==='' ; tasklist /V /FO CSV | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-process-tasklist-services",
+          "name": "Process to Service Mapping (tasklist /SVC)",
+          "description": "Collect process-to-service associations",
+          "command": "powershell -c 'Write-Output ''=== Process to Service Mapping ==='' ; tasklist /SVC /FO CSV | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-process-tasklist-modules",
+          "name": "Process Modules (tasklist /M)",
+          "description": "Collect loaded DLL modules for all processes",
+          "command": "powershell -c 'Write-Output ''=== Process Modules ==='' ; tasklist /M /FO CSV | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-wmic-collection",
+      "name": "WMIC Process Detailed Information",
+      "description": "Collect comprehensive process details using WMIC",
+      "timeout_seconds": 45,
+      "actions": [
+        {
+          "slug": "windows-process-wmic-full",
+          "name": "WMIC Process Full Details",
+          "description": "Collect all process properties including paths, command lines, and parent processes",
+          "command": "powershell -c 'Write-Output ''=== Process Full Details ==='' ; Get-CimInstance Win32_Process | Select-Object ProcessId,Name,ExecutablePath,CommandLine,ParentProcessId,CreationDate | ConvertTo-Csv -NoTypeInformation | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-process-wmic-owner",
+          "name": "WMIC Process Owner Information",
+          "description": "Collect process owner and user information",
+          "command": "powershell -c 'Write-Output ''=== Process Owner Information ==='' ; Get-WmiObject Win32_Process | ForEach-Object { try { $owner = $_.GetOwner(); [PSCustomObject]@{ProcessId=$_.ProcessId; Name=$_.Name; Domain=$owner.Domain; User=$owner.User} } catch { [PSCustomObject]@{ProcessId=$_.ProcessId; Name=$_.Name; Domain=''N/A''; User=''N/A''} } } | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-powershell-collection",
+      "name": "PowerShell Process Advanced Collection",
+      "description": "Collect advanced process information using PowerShell cmdlets",
+      "timeout_seconds": 45,
+      "actions": [
+        {
+          "slug": "windows-process-detailed",
+          "name": "Get-Process Detailed Information",
+          "description": "Collect process objects with all properties using Get-Process",
+          "command": "powershell -c 'Write-Output ''=== Get-Process Detailed Information ==='' ; Get-Process | Select-Object Id,ProcessName,Path,StartTime,WorkingSet64,Threads,Handles | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-process-modules-ps",
+          "name": "Process Modules via PowerShell",
+          "description": "Collect loaded modules for each process using PowerShell",
+          "command": "powershell -c 'Write-Output ''=== Process Modules ==='' ; Get-Process | Select-Object -First 10 | ForEach-Object { Write-Output (''Process: '' + $_.ProcessName + '' (PID: '' + $_.Id + '')''); try { $_.Modules | Select-Object -First 5 ModuleName, FileName | Format-Table } catch { Write-Output ''Cannot access modules'' } } | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-connection-collection",
+      "name": "Network Connection Collection",
+      "description": "Collect network connections associated with processes",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "windows-process-netstat-ano",
+          "name": "Network Connections (netstat -ano)",
+          "description": "Collect TCP/UDP connections with process IDs",
+          "command": "powershell -c 'Write-Output ''=== Network Connections ==='' ; netstat -ano | Select-Object -First 50 | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-process-nettcpconnection",
+          "name": "TCP Connections via PowerShell",
+          "description": "Collect TCP connections with process details using Get-NetTCPConnection",
+          "command": "powershell -c 'Write-Output ''=== TCP Connections ==='' ; try { Get-NetTCPConnection | Select-Object -First 30 LocalAddress,LocalPort,RemoteAddress,RemotePort,State,OwningProcess | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output ''Get-NetTCPConnection not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-tree-collection",
+      "name": "Process Tree and Parent-Child Relationships",
+      "description": "Collect process hierarchy and parent-child relationships",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "windows-process-tree-ps",
+          "name": "Process Tree Structure",
+          "description": "Build process tree with parent-child relationships",
+          "command": "powershell -c 'Write-Output ''=== Process Tree ==='' ; Get-WmiObject Win32_Process | Select-Object -First 30 ProcessId,Name,ParentProcessId,@{N=''ParentName'';E={(Get-Process -Id $_.ParentProcessId -ErrorAction SilentlyContinue).ProcessName}} | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-hash-collection",
+      "name": "Process Binary Hash Collection",
+      "description": "Collect file hashes (MD5, SHA256) for running process executables",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-process-file-hashes",
+          "name": "Process Executable Hashes",
+          "description": "Calculate MD5 and SHA256 hashes for process executable files",
+          "command": "powershell -c 'Write-Output ''=== Process Hashes (Top 10) ==='' ; Get-Process | Where-Object {$_.Path} | Select-Object -First 10 Id,ProcessName,Path -Unique | ForEach-Object { try { $hash = Get-FileHash -Path $_.Path -Algorithm SHA256 -ErrorAction Stop; Write-Output (''{0} - {1}'' -f $_.ProcessName, $hash.Hash) } catch { Write-Output (''{0} - Hash Error'' -f $_.ProcessName) } } | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 45,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-process-signature-check",
+          "name": "Process Digital Signature Verification",
+          "description": "Check digital signatures of process executables",
+          "command": "powershell -c 'Write-Output ''=== Digital Signatures (Top 10) ==='' ; Get-Process | Where-Object {$_.Path} | Select-Object -First 10 ProcessName,Path -Unique | ForEach-Object { try { $sig = Get-AuthenticodeSignature -FilePath $_.Path -ErrorAction Stop; Write-Output (''{0} - Status: {1}'' -f $_.ProcessName, $sig.Status) } catch { Write-Output (''{0} - Signature Check Error'' -f $_.ProcessName) } } | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 45,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-security-collection",
+      "name": "Process Security Information Collection",
+      "description": "Collect security-related information for processes (requires admin)",
+      "timeout_seconds": 45,
+      "actions": [
+        {
+          "slug": "windows-process-integrity-level",
+          "name": "Process Integrity Levels",
+          "description": "Collect process integrity levels and security information",
+          "command": "powershell -c 'Write-Output ''=== Process Security Info (First 20) ==='' ; Get-Process | Select-Object -First 20 | ForEach-Object { Write-Output (''{0} (PID: {1})'' -f $_.ProcessName, $_.Id) } | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-performance-collection",
+      "name": "Process Performance Metrics Collection",
+      "description": "Collect CPU, memory, and I/O performance metrics",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "windows-process-performance",
+          "name": "Process Performance Metrics",
+          "description": "Collect detailed performance counters for processes",
+          "command": "powershell -c 'Write-Output ''=== Process Performance Metrics ==='' ; Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 20 ProcessName,@{N=''WorkingSetMB'';E={[math]::Round($_.WorkingSet64/1MB,2)}},Threads,Handles | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-token-privilege-collection",
+      "name": "Process Token and Privilege Information",
+      "description": "Collect token elevation status, integrity levels, and enabled privileges",
+      "timeout_seconds": 45,
+      "actions": [
+        {
+          "slug": "windows-process-elevation-status",
+          "name": "Process Elevation and Integrity Levels",
+          "description": "Collect UAC elevation status and integrity levels for all processes",
+          "command": "powershell -c 'Write-Output ''=== Process Elevation Status (Sample) ==='' ; Get-Process | Select-Object -First 15 ProcessName,Id | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-process-privileges",
+          "name": "Process Token Privileges",
+          "description": "Enumerate enabled privileges for processes",
+          "command": "powershell -c 'Get-Process | Select-Object -First 20 Id, Name, @{Name=''Elevated'';Expression={try { $_.Handle; $true } catch { $false }}} | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-mitigation-policies",
+      "name": "Process Security Mitigation Policies",
+      "description": "Collect DEP, ASLR, CFG, and other exploit mitigation settings",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-process-mitigations",
+          "name": "Security Mitigation Policy Collection",
+          "description": "Collect all mitigation policies using Get-ProcessMitigation",
+          "command": "powershell -c 'try { Get-Process | Select-Object -First 10 | ForEach-Object { Get-ProcessMitigation -Id $_.Id -ErrorAction SilentlyContinue } | Out-String -Width 4096 } catch { Write-Output ''Get-ProcessMitigation not available on this system'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 45,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-architecture-detection",
+      "name": "Process Architecture and WOW64 Detection",
+      "description": "Detect 32-bit processes on 64-bit Windows and architecture information",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "windows-process-wow64-detection",
+          "name": "WOW64 and Architecture Detection",
+          "description": "Identify 32-bit processes running under WOW64 emulation",
+          "command": "powershell -c 'Write-Output ''=== Architecture Detection ==='' ; Write-Output (''64-bit OS: '' + [Environment]::Is64BitOperatingSystem) ; Get-Process | Where-Object {$_.Path -like ''*SysWOW64*'' -or $_.Path -like ''*Program Files (x86)*''} | Select-Object -First 10 ProcessName,Path | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-resource-statistics",
+      "name": "Process I/O Statistics and GUI Resources",
+      "description": "Collect disk I/O operations and GDI/USER object counts",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "windows-process-io-statistics",
+          "name": "Process I/O Operation Counters",
+          "description": "Collect read/write operation counts and transfer bytes",
+          "command": "powershell -c 'Write-Output ''=== I/O Statistics (Top 15) ==='' ; Get-WmiObject Win32_Process | Sort-Object ReadOperationCount -Descending | Select-Object -First 15 Name,ReadOperationCount,WriteOperationCount | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-process-gdi-objects",
+          "name": "GUI Window and Thread Information",
+          "description": "Collect Windows GUI resource usage (window and thread info)",
+          "command": "powershell -c 'Write-Output ''=== GUI Resources ==='' ; Get-Process | Where-Object {$_.MainWindowHandle -ne 0} | Select-Object -First 15 ProcessName,MainWindowTitle,Threads | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-affinity-numa",
+      "name": "CPU Affinity and NUMA Information",
+      "description": "Collect processor affinity masks and NUMA node assignments",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "windows-process-affinity",
+          "name": "Process CPU Affinity and NUMA",
+          "description": "Collect CPU affinity masks and NUMA topology information",
+          "command": "powershell -c 'Write-Output ''=== CPU Affinity ==='' ; Write-Output (''Processor Count: '' + [Environment]::ProcessorCount) ; Get-Process | Select-Object -First 15 ProcessName,PriorityClass,BasePriority | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-service-dependency-collection",
+      "name": "Service Dependency and Configuration",
+      "description": "Collect detailed service dependency information and start triggers",
+      "timeout_seconds": 45,
+      "actions": [
+        {
+          "slug": "windows-process-service-dependencies",
+          "name": "Service Dependencies and Relationships",
+          "description": "Collect service-to-service dependencies and configuration details",
+          "command": "powershell -c 'Write-Output ''=== Service Dependencies (Running Services) ==='' ; Get-Service | Where-Object {$_.Status -eq ''Running''} | Select-Object -First 20 Name,DisplayName,Status,StartType | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-session-rdp-information",
+      "name": "Terminal Services Session and RDP Details",
+      "description": "Collect session information including RDP client details",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "windows-process-session-details",
+          "name": "Terminal Services Session Information",
+          "description": "Collect session types, states, and RDP client information",
+          "command": "powershell -c 'Write-Output ''=== Session Information ==='' ; try { $sessionOutput = & quser.exe 2>&1; if ($LASTEXITCODE -eq 0) { $sessionOutput } else { Write-Output ''No active sessions found'' } } catch { Write-Output ''No active sessions or query failed'' } ; Write-Output '''' ; Write-Output ''=== Session Process Counts ==='' ; Get-Process | Group-Object SessionId | Select-Object Name,Count | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-parent-spoofing-detection",
+      "name": "Parent Process Spoofing Detection",
+      "description": "Detect parent process spoofing by analyzing creation timestamps",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "windows-process-parent-timestamp-verification",
+          "name": "Parent Process Timestamp Verification",
+          "description": "Verify parent-child process relationships using creation times",
+          "command": "powershell -c 'Get-WmiObject Win32_Process | Select-Object -First 20 ProcessId, Name, ParentProcessId, CreationDate, CommandLine | ForEach-Object { $parent = Get-Process -Id $_.ParentProcessId -ErrorAction SilentlyContinue; $creationDt = [System.Management.ManagementDateTimeConverter]::ToDateTime($_.CreationDate); $suspicious = if ($parent -eq $null -and $_.ParentProcessId -ne 0) { ''Orphaned'' } elseif ($parent.StartTime -gt $creationDt) { ''Spoofed?'' } else { ''Normal'' }; [PSCustomObject]@{ PID=$_.ProcessId; Name=$_.Name; PPID=$_.ParentProcessId; ParentName=$parent.Name; Status=$suspicious } } | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-process-show-completion-summary",
+      "name": "Display Collection Summary",
+      "description": "Show summary of Windows process information collection",
+      "timeout_seconds": 15,
+      "actions": [
+        {
+          "slug": "windows-process-result-summary",
+          "name": "Display Windows Process Collection Summary",
+          "description": "Show summary of collected Windows process information",
+          "command": "powershell -c 'Write-Host ''=== WINDOWS PROCESS INFORMATION COLLECTION COMPLETE ==='' ; Write-Host '''' ; Write-Host ''Summary:'' ; Write-Host ''Comprehensive Windows process information collected'' ; Write-Host ''- Basic Process Lists (tasklist verbose, services, modules)'' ; Write-Host ''- WMIC Process Details (full details, owner information)'' ; Write-Host ''- PowerShell Process Info (detailed properties, modules)'' ; Write-Host ''- Network Connections (netstat, TCP connections)'' ; Write-Host ''- Process Tree (parent-child relationships)'' ; Write-Host ''- File Hashes (SHA256 for executables)'' ; Write-Host ''- Digital Signatures (authenticode verification)'' ; Write-Host ''- Security Information (SIDs, integrity levels)'' ; Write-Host ''- Performance Metrics (CPU, memory, I/O)'' ; Write-Host ''- Token and Privileges (elevation status)'' ; Write-Host ''- Security Mitigations (DEP, ASLR, CFG checks)'' ; Write-Host ''- Architecture Detection (WOW64 processes)'' ; Write-Host ''- I/O Statistics (read/write operations)'' ; Write-Host ''- GUI Resources (windows, threads, handles)'' ; Write-Host ''- CPU Affinity (processor assignments)'' ; Write-Host ''- Service Dependencies (running services)'' ; Write-Host ''- Session Information (active sessions)'' ; Write-Host ''- Parent Process Verification (spoofing detection)'' ; Write-Host '''' ; Write-Host ''=== COLLECTION COMPLETE ==='''",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

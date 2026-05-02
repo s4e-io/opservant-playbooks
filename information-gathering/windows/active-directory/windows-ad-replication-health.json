@@ -1,0 +1,154 @@
+{
+  "slug": "windows-ad-replication-health",
+  "name": "Active Directory Replication Health - Comprehensive",
+  "description": "Comprehensive AD replication health check including replication partners, status, failures, latency, and USN information",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 300,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "replication",
+    "health"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-replication-partners",
+      "name": "Replication Partners",
+      "description": "Identify replication partners and connections",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-replication-partners-metadata",
+          "name": "Replication partners metadata",
+          "description": "Get replication partners metadata",
+          "command": "powershell -Command \"try { Get-ADReplicationPartnerMetadata -Target (Get-ADDomain).PDCEmulator -Scope Domain | Select-Object Partner, PartnerType, LastReplicationAttempt, LastReplicationSuccess, ConsecutiveReplicationFailures | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output \\u0027Replication metadata not accessible or cmdlet not available\\u0027 }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-replication-connections",
+          "name": "Replication connections",
+          "description": "Get replication connections",
+          "command": "powershell -Command \"try { Get-ADReplicationConnection -Filter * | Select-Object Name, ReplicateFromDirectoryServer, ReplicateToDirectoryServer, Enabled | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output \\u0027Replication connections not accessible\\u0027 }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-replication-status",
+      "name": "Replication Status Check",
+      "description": "Check current replication status",
+      "timeout_seconds": 70,
+      "actions": [
+        {
+          "slug": "windows-repadmin-replsummary",
+          "name": "Replication summary",
+          "description": "Check replication health using repadmin",
+          "command": "powershell -Command \"repadmin /replsummary 2>&1\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-replication-queue",
+          "name": "Replication queue",
+          "description": "Get replication queue statistics",
+          "command": "powershell -Command \"repadmin /queue 2>&1\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-replication-failures",
+      "name": "Replication Failures Detection",
+      "description": "Identify replication failures and errors",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-replication-failures",
+          "name": "Replication failures",
+          "description": "Get replication failures",
+          "command": "powershell -Command \"try { Get-ADReplicationFailure -Target (Get-ADDomain).PDCEmulator -Scope Domain -ErrorAction SilentlyContinue | Select-Object Server, Partner, FirstFailureTime, FailureCount, LastError | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output \\u0027No replication failures detected or cmdlet not available\\u0027 }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-repadmin-errors",
+          "name": "Repadmin errors check",
+          "description": "Check replication errors with repadmin",
+          "command": "powershell -Command \"try { $output = repadmin /showrepl 2>&1 | Select-String -Pattern \\u0027fail|error\\u0027 -Context 2 | Out-String -Width 4096; if ($output) { Write-Output $output } else { Write-Output \\u0027No replication errors found\\u0027 } } catch { Write-Output \\u0027Repadmin not available or access denied\\u0027 }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-replication-latency",
+      "name": "Replication Latency Analysis",
+      "description": "Analyze replication latency and lag",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-replication-latency",
+          "name": "Replication latency check",
+          "description": "Get replication up-to-dateness",
+          "command": "powershell -Command \"try { Get-ADReplicationUpToDatenessVectorTable -Target (Get-ADDomain).PDCEmulator | Select-Object Partner, Server, UsnFilter, LastReplicationSuccess | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output \\u0027Replication up-to-dateness data not accessible\\u0027 }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-replication-summary",
+      "name": "Replication Health Summary",
+      "description": "Generate replication health summary",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-replication-summary",
+          "name": "Replication health summary",
+          "description": "Generate replication summary",
+          "command": "powershell -Command \"$dcs = Get-ADDomainController -Filter *; $dcCount = $dcs.Count; Write-Output \\u0027=== AD REPLICATION HEALTH SUMMARY ===\\u0027; Write-Output \\\"Total Domain Controllers: $dcCount\\\"; try { $failures = Get-ADReplicationFailure -Target (Get-ADDomain).PDCEmulator -Scope Domain -ErrorAction SilentlyContinue; if ($failures) { $failCount = $failures.Count; Write-Output \\\"Replication Failures Detected: $failCount\\\" } else { Write-Output \\u0027No Replication Failures Detected\\u0027 } } catch { Write-Output \\u0027Replication status: Check manually\\u0027 }; Write-Output \\u0027=== END OF SUMMARY ===\\u0027 | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

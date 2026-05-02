@@ -1,0 +1,37 @@
+{
+  "slug": "linux-force-logrotate",
+  "name": "Force Log Rotation",
+  "description": "Manually triggers logrotate for all configured services to free up disk space consumed by overgrown log files.",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "maintenance",
+    "logs"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-run-logrotate",
+      "name": "Run logrotate",
+      "description": "Forces a run of logrotate using the standard configuration file.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-force-logrotate",
+          "name": "Execute logrotate force",
+          "command": "if command -v logrotate >/dev/null 2>&1; then logrotate -f /etc/logrotate.conf; else echo 'logrotate not installed, skipping'; fi",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 60,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

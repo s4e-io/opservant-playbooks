@@ -1,0 +1,75 @@
+{
+  "slug": "linux-auditd-setup",
+  "name": "Install and Configure Audit Logging",
+  "description": "Installs auditd and configures audit rules to log authentication events, privilege escalation attempts, user/group modifications, and changes to critical system files for security monitoring and compliance.",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "hardening",
+    "audit"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-install-auditd",
+      "name": "Install auditd",
+      "description": "Installs the auditd package and audispd-plugins for system auditing.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-apt-install-auditd",
+          "name": "Install auditd Package",
+          "command": "DEBIAN_FRONTEND=noninteractive apt-get install -y auditd audispd-plugins",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-configure-audit-rules",
+      "name": "Configure Audit Rules",
+      "description": "Creates audit rules to monitor authentication logs, sudoers changes, user/group modifications, and system time changes.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-write-audit-rules",
+          "name": "Write OS Stack Audit Rules",
+          "command": "printf '# OS Stack Audit Rules\\n-w /etc/passwd -p wa -k user-modify\\n-w /etc/shadow -p wa -k user-modify\\n-w /etc/group -p wa -k group-modify\\n-w /etc/gshadow -p wa -k group-modify\\n-w /etc/sudoers -p wa -k sudoers-modify\\n-w /etc/sudoers.d/ -p wa -k sudoers-modify\\n-w /etc/ssh/sshd_config -p wa -k sshd-config\\n-w /var/log/auth.log -p wa -k auth-log\\n-w /var/log/faillog -p wa -k login-failures\\n' > /etc/audit/rules.d/os-hardening.rules",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-enable-auditd",
+      "name": "Enable and Restart auditd",
+      "description": "Enables auditd on boot and restarts it to load the new rules.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-enable-auditd-service",
+          "name": "Enable and Restart auditd",
+          "command": "update-rc.d auditd enable && systemctl restart auditd",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

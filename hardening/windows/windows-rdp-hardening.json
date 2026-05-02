@@ -1,0 +1,98 @@
+{
+  "slug": "windows-rdp-hardening",
+  "name": "Harden Remote Desktop Configuration",
+  "description": "Hardens RDP configuration for systems that require Remote Desktop by enforcing Network Level Authentication (NLA), setting idle session timeout to 15 minutes, disabling clipboard redirection, and disabling drive redirection to prevent data exfiltration.",
+  "risk_level": "medium",
+  "risk_score": 5,
+  "timeout_seconds": 90,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "rdp"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-rdp-enforce-nla",
+      "name": "Enforce Network Level Authentication",
+      "description": "Requires NLA before establishing an RDP session, preventing unauthenticated resource consumption.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-rdp-set-nla",
+          "name": "Enable NLA for RDP",
+          "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp\" /v UserAuthentication /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "rollback_command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp\" /v UserAuthentication /t REG_DWORD /d 0 /f",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-rdp-idle-timeout",
+      "name": "Set RDP Idle Timeout",
+      "description": "Disconnects idle RDP sessions after 15 minutes (900000 milliseconds) of inactivity.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-rdp-set-idle-timeout",
+          "name": "Set Idle Timeout to 15 Minutes",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services\" /v MaxIdleTime /t REG_DWORD /d 900000 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "rollback_command": "reg delete \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services\" /v MaxIdleTime /f",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-rdp-disable-clipboard",
+      "name": "Disable Clipboard Redirection",
+      "description": "Disables clipboard sharing between RDP client and host to prevent data leakage.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-rdp-no-clipboard",
+          "name": "Disable Clipboard Redirection",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services\" /v fDisableClip /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "rollback_command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services\" /v fDisableClip /t REG_DWORD /d 0 /f",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-rdp-disable-drive-redirect",
+      "name": "Disable Drive Redirection",
+      "description": "Disables mapping of client drives in RDP sessions to prevent file transfer and data exfiltration.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-rdp-no-drives",
+          "name": "Disable Drive Redirection",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services\" /v fDisableCdm /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "rollback_command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services\" /v fDisableCdm /t REG_DWORD /d 0 /f",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

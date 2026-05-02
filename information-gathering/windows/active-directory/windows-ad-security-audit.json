@@ -1,0 +1,266 @@
+{
+  "slug": "windows-ad-security-audit",
+  "name": "Active Directory Security Audit - Comprehensive",
+  "description": "Comprehensive AD security audit including AdminSDHolder, password policies, Kerberos settings, delegation, SPNs, and vulnerable configurations",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 480,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "security",
+    "audit"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-adminsdholder-protection",
+      "name": "AdminSDHolder Protection",
+      "description": "Identify AdminSDHolder protected objects",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-adminsdholder-s-1",
+          "name": "AdminSDHolder protected users",
+          "description": "Get AdminSDHolder protected users",
+          "command": "powershell -Command \"Get-ADUser -LDAPFilter '(adminCount=1)' -Properties adminCount, whenChanged, MemberOf | Select-Object SamAccountName, DisplayName, Enabled, adminCount, whenChanged | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-adminsdholder-s-2",
+          "name": "AdminSDHolder protected groups",
+          "description": "Get AdminSDHolder protected groups",
+          "command": "powershell -Command \"Get-ADGroup -LDAPFilter '(adminCount=1)' -Properties adminCount, whenChanged | Select-Object Name, SamAccountName, GroupScope, adminCount, whenChanged | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-password-policies",
+      "name": "Password Policies Analysis",
+      "description": "Analyze domain and fine-grained password policies",
+      "timeout_seconds": 70,
+      "actions": [
+        {
+          "slug": "windows-default-password-policy",
+          "name": "Default password policy",
+          "description": "Get default domain password policy",
+          "command": "powershell -Command \"Get-ADDefaultDomainPasswordPolicy | Format-List ComplexityEnabled, LockoutDuration, LockoutThreshold, MaxPasswordAge, MinPasswordAge, MinPasswordLength, PasswordHistoryCount | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-fine-grained-policies",
+          "name": "Fine-grained password policies",
+          "description": "Get fine-grained password policies",
+          "command": "powershell -Command \"try { Get-ADFineGrainedPasswordPolicy -Filter * | Select-Object Name, Precedence, MinPasswordLength, ComplexityEnabled, LockoutThreshold, AppliesTo | Format-List | Out-String -Width 4096 } catch { Write-Output 'No fine-grained password policies configured' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-lockout-policy",
+          "name": "Account lockout policy",
+          "description": "Get account lockout policy",
+          "command": "powershell -Command \"Get-ADDefaultDomainPasswordPolicy | Select-Object LockoutDuration, LockoutObservationWindow, LockoutThreshold | Format-List | Out-String -W 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-kerberos-security",
+      "name": "Kerberos Security Settings",
+      "description": "Audit Kerberos-related security configurations",
+      "timeout_seconds": 80,
+      "actions": [
+        {
+          "slug": "windows-kerberoastable-s",
+          "name": "Kerberoastable user accounts",
+          "description": "Get users with SPNs (Kerberoastable)",
+          "command": "powershell -Command \"Get-ADUser -Filter {ServicePrincipalName -like '*'} -Properties ServicePrincipalName, PasswordLastSet, LastLogonDate | Select-Object SamAccountName, DisplayName, ServicePrincipalName, PasswordLastSet, LastLogonDate | Format-List | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-asrep-roastable",
+          "name": "AS-REP roastable accounts",
+          "description": "Get AS-REP roastable accounts",
+          "command": "powershell -Command \"Get-ADUser -Filter {DoesNotRequirePreAuth -eq $true} -Properties DoesNotRequirePreAuth, PasswordLastSet | Select-Object SamAccountName, DisplayName, Enabled, DoesNotRequirePreAuth, PasswordLastSet | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-kerberos-policy",
+          "name": "Kerberos policy settings",
+          "description": "Get Kerberos policy settings",
+          "command": "powershell -Command \"Get-ADDomain | Select-Object MaxTicketAge, MaxServiceTicketAge, MaxClockSkew | Format-List | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-delegation-analysis",
+      "name": "Delegation Configuration Analysis",
+      "description": "Analyze delegation configurations for security risks",
+      "timeout_seconds": 80,
+      "actions": [
+        {
+          "slug": "windows-unconstrained-delegation-s",
+          "name": "Users with unconstrained delegation",
+          "description": "Get users with unconstrained delegation",
+          "command": "powershell -Command \"Get-ADUser -Filter {TrustedForDelegation -eq $true} -Properties TrustedForDelegation, ServicePrincipalName | Select-Object SamAccountName, DisplayName, Enabled, TrustedForDelegation, ServicePrincipalName | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-unconstrained-delegation-computers",
+          "name": "Computers with unconstrained delegation",
+          "description": "Get computers with unconstrained delegation",
+          "command": "powershell -Command \"Get-ADComputer -Filter {TrustedForDelegation -eq $true} -Properties TrustedForDelegation, OperatingSystem | Select-Object Name, DNSHostName, OperatingSystem, TrustedForDelegation | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-constrained-delegation",
+          "name": "Constrained delegation accounts",
+          "description": "Get accounts with constrained delegation",
+          "command": "powershell -Command \"Get-ADObject -Filter {msDS-AllowedToDelegateTo -like '*'} -Properties msDS-AllowedToDelegateTo, ObjectClass | Select-Object Name, ObjectClass, msDS-AllowedToDelegateTo | Format-List | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-protected-s",
+      "name": "Protected Users Group",
+      "description": "Analyze Protected Users group membership",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-protected-s-members-1",
+          "name": "Protected Users members",
+          "description": "Get Protected Users group members",
+          "command": "powershell -Command \"try { Get-ADGroupMember -Identity 'Protected Users' | ForEach-Object { Get-ADUser $_.SamAccountName -Properties Enabled, LastLogonDate -ErrorAction SilentlyContinue | Select-Object SamAccountName, Name, Enabled, LastLogonDate } | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'Protected Users group not found or empty' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-unprotected-admins",
+          "name": "Domain Admins not in Protected Users",
+          "description": "Check if privileged users are in Protected Users",
+          "command": "powershell -Command \"$domainAdmins = Get-ADGroupMember 'Domain Admins' -ErrorAction SilentlyContinue; $protectedUsers = Get-ADGroupMember 'Protected Users' -ErrorAction SilentlyContinue; $notProtected = $domainAdmins | Where-Object {$protectedUsers.SamAccountName -notcontains $_.SamAccountName}; $notProtected | Select-Object SamAccountName, Name | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-service-principal-names",
+      "name": "Service Principal Names Audit",
+      "description": "Audit all Service Principal Names in the domain",
+      "timeout_seconds": 70,
+      "actions": [
+        {
+          "slug": "windows-all-spns",
+          "name": "All Service Principal Names",
+          "description": "List all SPNs in domain",
+          "command": "powershell -Command \"Get-ADObject -Filter {ServicePrincipalName -like '*'} -Properties ServicePrincipalName, ObjectClass | Select-Object Name, ObjectClass, ServicePrincipalName | Format-List | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 25,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-duplicate-spns",
+          "name": "Duplicate SPNs detection",
+          "description": "Get duplicate SPNs",
+          "command": "powershell -Command \"$allSpns = Get-ADObject -Filter {ServicePrincipalName -like '*'} -Properties ServicePrincipalName; $duplicates = $allSpns | ForEach-Object {$_.ServicePrincipalName} | Group-Object | Where-Object {$_.Count -gt 1}; if ($duplicates) { $duplicates | Select-Object Name, Count | Format-Table -AutoSize | Out-String -Width 4096 } else { Write-Output 'No duplicate SPNs found' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-security-summary",
+      "name": "Security Audit Summary",
+      "description": "Generate comprehensive security audit summary",
+      "timeout_seconds": 90,
+      "actions": [
+        {
+          "slug": "windows-security-summary",
+          "name": "Security audit summary",
+          "description": "Generate security summary",
+          "command": "powershell -Command \"$adminCount = (Get-ADUser -LDAPFilter '(adminCount=1)').Count; $pwdNeverExpires = (Get-ADUser -Filter {PasswordNeverExpires -eq $true}).Count; $spnUsers = (Get-ADUser -Filter {ServicePrincipalName -like '*'}).Count; $asrepRoast = (Get-ADUser -Filter {DoesNotRequirePreAuth -eq $true}).Count; $unconstrainedDelegation = (Get-ADObject -Filter {TrustedForDelegation -eq $true}).Count; Write-Output '=== AD SECURITY AUDIT SUMMARY ==='; Write-Output \"AdminCount Users: $adminCount\"; Write-Output \"Password Never Expires: $pwdNeverExpires\"; Write-Output \"Kerberoastable Users: $spnUsers\"; Write-Output \"AS-REP Roastable: $asrepRoast\"; Write-Output \"Unconstrained Delegation: $unconstrainedDelegation\"; Write-Output '=== END OF SUMMARY ===' | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

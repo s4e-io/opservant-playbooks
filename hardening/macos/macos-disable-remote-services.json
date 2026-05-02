@@ -1,0 +1,82 @@
+{
+  "slug": "macos-disable-remote-services",
+  "name": "Disable Remote Apple Events and Screen Sharing (macOS)",
+  "description": "Disables Remote Apple Events and the macOS Screen Sharing service to reduce the remote attack surface on endpoints that do not require remote desktop access.",
+  "risk_level": "medium",
+  "risk_score": 5,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "darwin",
+    "macos"
+  ],
+  "target_tags": [
+    "macos",
+    "darwin",
+    "hardening"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-disable-remote-apple-events",
+      "name": "Disable Remote Apple Events",
+      "description": "Turns off Remote Apple Events using systemsetup to prevent remote script execution.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-set-remote-apple-events-off",
+          "name": "Set Remote Apple Events off",
+          "command": "systemsetup -setremoteappleevents off",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "rollback_command": "systemsetup -setremoteappleevents on",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-disable-screen-sharing",
+      "name": "Disable Screen Sharing",
+      "description": "Unloads the Screen Sharing launch daemon to prevent VNC/ARD-style remote desktop connections.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-unload-screensharing",
+          "name": "Unload Screen Sharing daemon",
+          "command": "launchctl unload -w /System/Library/LaunchDaemons/com.apple.screensharing.plist",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "rollback_command": "launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-disable-file-sharing",
+      "name": "Disable File Sharing (AFP/SMB)",
+      "description": "Stops the Apple File Sharing service to prevent unauthorized network file access.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-unload-afpserver",
+          "name": "Unload AppleFileServer daemon",
+          "command": "launchctl unload -w /System/Library/LaunchDaemons/com.apple.AppleFileServer.plist 2>/dev/null; launchctl unload -w /System/Library/LaunchDaemons/com.apple.smbd.plist 2>/dev/null",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "rollback_command": "launchctl load -w /System/Library/LaunchDaemons/com.apple.AppleFileServer.plist; launchctl load -w /System/Library/LaunchDaemons/com.apple.smbd.plist",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

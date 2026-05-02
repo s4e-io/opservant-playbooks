@@ -1,0 +1,310 @@
+{
+  "slug": "linux-ram-info",
+  "name": "Linux RAM Information Playbook",
+  "description": "Collect comprehensive RAM and memory information on Linux systems using /proc/meminfo, free, dmidecode, and system monitoring commands",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 90,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "ram",
+    "memory"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-ram-basic",
+      "name": "RAM Basic Information Collection",
+      "description": "Collect basic RAM size and configuration information",
+      "timeout_seconds": 15,
+      "actions": [
+        {
+          "slug": "linux-ram-mem",
+          "name": "Memory Information from /proc/meminfo",
+          "description": "Get comprehensive memory information from /proc/meminfo",
+          "command": "cat /proc/meminfo",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-ram-free-command",
+          "name": "Memory Usage from free command",
+          "description": "Get memory usage summary using free command",
+          "command": "free -h && echo '' && free -b",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-ram-detailed",
+      "name": "Detailed Memory Information Collection",
+      "description": "Collect detailed memory statistics and virtual memory information",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "linux-ram-vm-stat",
+          "name": "Virtual Memory Statistics",
+          "description": "Get virtual memory statistics from /proc/vmstat",
+          "command": "cat /proc/vmstat",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-ram-memory-buddy",
+          "name": "Memory Buddy System Information",
+          "description": "Get memory fragmentation information from buddy system",
+          "command": "cat /proc/buddyinfo 2>/dev/null || echo 'Buddy info not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-ram-memory-slab",
+          "name": "Kernel Slab Memory Information",
+          "description": "Get kernel slab allocator information",
+          "command": "head -20 /proc/slabinfo 2>/dev/null || echo 'Slab info not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-ram-swap",
+      "name": "Swap and Virtual Memory Configuration",
+      "description": "Collect swap usage and virtual memory configuration",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "linux-ram-swap-proc",
+          "name": "Swap Information from /proc/swaps",
+          "description": "Get swap partition/file information",
+          "command": "cat /proc/swaps",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-ram-swap-swapon",
+          "name": "Swap Status from swapon",
+          "description": "Get swap status using swapon command",
+          "command": "swapon --show 2>/dev/null || swapon -s 2>/dev/null || echo 'swapon command not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-ram-memory-maps",
+          "name": "Memory Maps Information",
+          "description": "Get memory mapping information for init process",
+          "command": "head -20 /proc/1/maps 2>/dev/null || echo 'Memory maps not accessible'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-ram-hardware",
+      "name": "RAM Hardware Information Collection",
+      "description": "Collect physical RAM module and hardware information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "linux-ram-dmidecode-memory",
+          "name": "DMI Memory Information",
+          "description": "Get memory module information from DMI (requires root for full info)",
+          "command": "dmidecode -t memory 2>/dev/null || echo 'dmidecode requires root privileges for full information'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-ram-memory-bank",
+          "name": "Memory Bank Information",
+          "description": "Get memory bank and slot information",
+          "command": "dmidecode -t 17 2>/dev/null | grep -E '(Size|Speed|Type|Manufacturer|Part Number|Serial Number|Asset Tag|Bank Locator|Memory Technology)' || echo 'Memory bank info requires root privileges'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-ram-numa",
+      "name": "NUMA Memory Information Collection",
+      "description": "Collect NUMA memory topology and allocation information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "linux-ram-numa-memory",
+          "name": "NUMA Memory Information",
+          "description": "Get NUMA memory information using numactl",
+          "command": "numactl --hardware 2>/dev/null || echo 'NUMA info not available (numactl not found or no NUMA system)'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-ram-numa-sys",
+          "name": "NUMA System Information",
+          "description": "Get NUMA information from /sys filesystem",
+          "command": "find /sys/devices/system/node/node*/meminfo -exec echo 'Node {}:' \\; -exec cat {} \\; 2>/dev/null | head -50 || echo 'NUMA sys info not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-ram-usage",
+      "name": "Current RAM Usage Collection",
+      "description": "Collect current RAM usage and process memory information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "linux-ram-memory-usage-top",
+          "name": "Memory Usage from top",
+          "description": "Get current memory usage using top command",
+          "command": "top -bn1 | head -n 10",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-ram-memory-usage",
+          "name": "Process Memory Usage",
+          "description": "Get memory usage by processes",
+          "command": "ps aux --sort=-%mem | head -15",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-ram-memory-smaps-summary",
+          "name": "Memory Smaps Summary",
+          "description": "Get memory usage summary from smaps",
+          "command": "grep -E '(Pss|Private|Shared)' /proc/*/smaps 2>/dev/null | head -20 || echo 'Smaps summary not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-ram-system",
+      "name": "System Memory Information Collection",
+      "description": "Collect system-level memory information and limits",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "linux-ram-memory-limits",
+          "name": "Memory Limits Information",
+          "description": "Get system memory limits and overcommit settings",
+          "command": "echo 'Overcommit settings:' && cat /proc/sys/vm/overcommit_memory /proc/sys/vm/overcommit_ratio 2>/dev/null && echo 'Memory limits:' && ulimit -v 2>/dev/null || echo 'Memory limits info not fully available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-ram-memory-c",
+          "name": "Memory Cgroup Information",
+          "description": "Get memory cgroup information if available",
+          "command": "find /sys/fs/cgroup/memory* -name 'memory.usage_in_bytes' -o -name 'memory.limit_in_bytes' 2>/dev/null | head -5 | while read file; do echo \"$file: $(cat \"$file\" 2>/dev/null)\"; done || echo 'Memory cgroup info not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-ram-memory-oom",
+          "name": "OOM Killer Information",
+          "description": "Get OOM killer information from system logs",
+          "command": "dmesg | grep -i 'out of memory\\|oom-killer\\|killed process' | tail -10 2>/dev/null || echo 'No recent OOM events found'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-ram-show-completion-summary",
+      "name": "Display Collection Summary",
+      "description": "Show summary of collected Linux RAM information",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "linux-ram-result-summary-linux",
+          "name": "Display Linux RAM Collection Summary",
+          "description": "Show summary of collected Linux RAM information",
+          "command": "echo '=== LINUX RAM INFORMATION COLLECTION COMPLETE ===' && echo '' && echo 'Summary:' && echo \"Comprehensive Linux RAM information collected using /proc/meminfo, free, dmidecode, and system tools\" && echo \"- Basic Info: /proc/meminfo, free -h/-b\" && echo \"- Detailed Stats: /proc/vmstat, /proc/buddyinfo, /proc/slabinfo\" && echo \"- Swap Info: /proc/swaps, swapon --show, /proc/1/maps\" && echo \"- Hardware: dmidecode -t memory/17 (memory modules and banks)\" && echo \"- NUMA: numactl --hardware, /sys/devices/system/node/*/meminfo\" && echo \"- Usage: top -bn1, ps aux --sort=-%mem, /proc/*/smaps\" && echo \"- System: /proc/sys/vm/overcommit_*, cgroup memory limits, dmesg OOM\" && echo '' && echo '=== LINUX RAM COLLECTION COMPLETE ==='",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

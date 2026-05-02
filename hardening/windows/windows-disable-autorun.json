@@ -1,0 +1,82 @@
+{
+  "slug": "windows-disable-autorun",
+  "name": "Disable AutoRun and AutoPlay",
+  "description": "Disables AutoRun and AutoPlay functionality via registry settings to prevent automatic execution of programs from removable media (USB drives, CDs) which is a common malware infection vector.",
+  "risk_level": "medium",
+  "risk_score": 3,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "autorun"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-disable-autorun-all",
+      "name": "Disable AutoRun for All Drives",
+      "description": "Sets NoDriveTypeAutoRun to 0xFF to disable AutoRun on all drive types including removable, fixed, network, and CD-ROM drives.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-disable-autorun-explorer",
+          "name": "Disable AutoRun in Explorer",
+          "command": "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\" /v NoDriveTypeAutoRun /t REG_DWORD /d 255 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg delete \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\" /v NoDriveTypeAutoRun /f",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-disable-autorun-user",
+          "name": "Disable AutoRun for Current User",
+          "command": "reg add \"HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\" /v NoDriveTypeAutoRun /t REG_DWORD /d 255 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg delete \"HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\" /v NoDriveTypeAutoRun /f",
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-disable-autoplay",
+      "name": "Disable AutoPlay",
+      "description": "Disables the AutoPlay feature which automatically opens media when inserted.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-disable-autoplay-policy",
+          "name": "Disable AutoPlay via Group Policy",
+          "command": "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\" /v NoAutorun /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg delete \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\" /v NoAutorun /f",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-disable-autoplay-default",
+          "name": "Set AutoPlay Default to Do Nothing",
+          "command": "reg add \"HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers\" /v DisableAutoplay /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg add \"HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers\" /v DisableAutoplay /t REG_DWORD /d 0 /f",
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

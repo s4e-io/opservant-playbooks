@@ -1,0 +1,227 @@
+{
+  "slug": "macos-cpu-info",
+  "name": "macOS CPU Information Collection",
+  "description": "Collect comprehensive CPU information on macOS systems",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "macos",
+    "darwin"
+  ],
+  "target_tags": [
+    "macos",
+    "cpu-information",
+    "hardware"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-cpu-basic",
+      "name": "CPU Basic Information Collection",
+      "description": "Collect CPU model, brand, and architecture information",
+      "timeout_seconds": 2,
+      "actions": [
+        {
+          "slug": "macos-cpu-brand-string",
+          "name": "CPU Brand String",
+          "description": "Get CPU model and brand information",
+          "command": "sysctl -n machdep.cpu.brand_string",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 1,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-cpu-architecture",
+          "name": "CPU Architecture",
+          "description": "Get CPU architecture information (arm64 or x86_64)",
+          "command": "echo \"Machine: $(uname -m)\" && echo \"Processor: $(uname -p)\"",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 1,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-cpu-core",
+      "name": "CPU Core Information Collection",
+      "description": "Collect CPU core counts and topology information",
+      "timeout_seconds": 2,
+      "actions": [
+        {
+          "slug": "macos-cpu-core-counts",
+          "name": "CPU Core Counts",
+          "description": "Get total, physical cores, and logical cores",
+          "command": "echo \"Total logical cores: $(sysctl -n hw.ncpu)\" && echo \"Physical cores: $(sysctl -n hw.physicalcpu)\" && echo \"Logical cores: $(sysctl -n hw.logicalcpu)\"",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 1,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-cpu-thread",
+          "name": "CPU Thread and Core Topology",
+          "description": "Get detailed CPU thread and core topology information",
+          "command": "echo \"Cores per package: $(sysctl -n machdep.cpu.cores_per_package)\" && echo \"Logical per package: $(sysctl -n machdep.cpu.logical_per_package)\" && echo \"Thread count: $(sysctl -n machdep.cpu.thread_count)\" && echo \"Core count: $(sysctl -n machdep.cpu.core_count)\"",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 1,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-cpu-frequency",
+      "name": "CPU Frequency Information Collection",
+      "description": "Collect CPU frequency information",
+      "timeout_seconds": 1,
+      "actions": [
+        {
+          "slug": "macos-cpu-frequency",
+          "name": "CPU Frequency Information",
+          "description": "Get current and maximum CPU frequency",
+          "command": "(sysctl hw.cpufrequency hw.cpufrequency_max 2>/dev/null | grep -q .) || echo 'CPU frequency not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 1,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-cpu-cache",
+      "name": "CPU Cache Information Collection",
+      "description": "Collect CPU cache sizes for all levels",
+      "timeout_seconds": 1,
+      "actions": [
+        {
+          "slug": "macos-cpu-cache-sizes",
+          "name": "CPU Cache Sizes",
+          "description": "Get L1, L2, L3 cache sizes and general cache information",
+          "command": "echo \"All cache levels: $(sysctl -n hw.cachesize 2>/dev/null || echo 'not available')\" && echo \"L1 instruction cache: $(sysctl -n hw.l1icachesize 2>/dev/null || echo 'not available')\" && echo \"L1 data cache: $(sysctl -n hw.l1dcachesize 2>/dev/null || echo 'not available')\" && echo \"L2 cache: $(sysctl -n hw.l2cachesize 2>/dev/null || echo 'not available')\" && echo \"L3 cache: $(sysctl -n hw.l3cachesize 2>/dev/null || echo 'not available')\"",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 1,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-cpu-features",
+      "name": "CPU Features and Capabilities Collection",
+      "description": "Collect CPU features, capabilities, and family information",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "macos-cpu-features",
+          "name": "CPU Features and Capabilities",
+          "description": "Get CPU feature flags and extended features",
+          "command": "echo \"CPU Features and Capabilities:\" && (sysctl -n machdep.cpu.features 2>/dev/null || echo 'Intel features not available (likely Apple Silicon)') && echo \"Extended features (leaf7): $(sysctl -n machdep.cpu.leaf7_features 2>/dev/null || echo 'not available')\" && echo \"All CPU capabilities:\" && sysctl -a 2>/dev/null | grep -E 'machdep.cpu.feature|hw.optional' | head -20 || echo 'Feature detection not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-cpu-family",
+          "name": "CPU Family Information",
+          "description": "Get CPU family, model, stepping, and vendor information",
+          "command": "echo \"CPU Family Information:\" && echo \"CPU family: $(sysctl -n machdep.cpu.family 2>/dev/null || echo 'not available (Apple Silicon)')\" && echo \"CPU model: $(sysctl -n machdep.cpu.model 2>/dev/null || echo 'not available (Apple Silicon)')\" && echo \"CPU stepping: $(sysctl -n machdep.cpu.stepping 2>/dev/null || echo 'not available (Apple Silicon)')\" && echo \"CPU vendor: $(sysctl -n machdep.cpu.vendor 2>/dev/null || sysctl -n machdep.cpu.brand_string 2>/dev/null | grep -o 'Apple\\|Intel\\|AMD' || echo 'not available')\" && echo \"CPU type: $(sysctl -n hw.cputype 2>/dev/null || echo 'not available')\" && echo \"CPU subtype: $(sysctl -n hw.cpusubtype 2>/dev/null || echo 'not available')\"",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-cpu-complete",
+      "name": "Complete CPU Information Collection",
+      "description": "Collect complete CPU details and hardware overview",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "macos-cpu-complete-details",
+          "name": "Complete CPU Details",
+          "description": "Get all CPU-related sysctl information",
+          "command": "sysctl -a | grep machdep.cpu",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-cpu-hardware-overview",
+          "name": "Hardware Overview",
+          "description": "Get formatted hardware summary using system_profiler",
+          "command": "system_profiler SPHardwareDataType",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-cpu-usage",
+      "name": "Current CPU Usage Collection",
+      "description": "Collect current CPU usage snapshot",
+      "timeout_seconds": 5,
+      "actions": [
+        {
+          "slug": "macos-cpu-usage-snapshot",
+          "name": "CPU Usage Snapshot",
+          "description": "Get current CPU usage using top command",
+          "command": "top -l 1 | head -n 10",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-cpu-show-completion-summary",
+      "name": "Display Collection Summary",
+      "description": "Show summary of collected macOS CPU information",
+      "timeout_seconds": 1,
+      "actions": [
+        {
+          "slug": "macos-cpu-result-summary-macos",
+          "name": "Display macOS CPU Collection Summary",
+          "description": "Show summary of collected macOS CPU information",
+          "command": "echo '=== macOS CPU INFORMATION COLLECTION COMPLETE ===' && echo '' && echo 'Summary:' && echo \"Comprehensive macOS CPU information collected using sysctl, uname, system_profiler, and top\" && echo \"- CPU Brand: sysctl -n machdep.cpu.brand_string\" && echo \"- Architecture: uname -m, uname -p (arm64/x86_64)\" && echo \"- Core Counts: hw.ncpu, hw.physicalcpu, hw.logicalcpu\" && echo \"- Frequency: hw.cpufrequency, hw.cpufrequency_max\" && echo \"- Cache Sizes: hw.cachesize, hw.l1icachesize, hw.l1dcachesize, hw.l2cachesize, hw.l3cachesize\" && echo \"- Features: machdep.cpu.features, machdep.cpu.leaf7_features\" && echo \"- Family Info: machdep.cpu.family, machdep.cpu.model, machdep.cpu.stepping, machdep.cpu.vendor\" && echo \"- Topology: machdep.cpu.cores_per_package, machdep.cpu.logical_per_package, machdep.cpu.thread_count, machdep.cpu.core_count\" && echo \"- Complete Details: sysctl -a | grep machdep.cpu\" && echo \"- Hardware Overview: system_profiler SPHardwareDataType\" && echo \"- Current Usage: top -l 1 | head -n 10\" && echo '' && echo '=== macOS CPU COLLECTION COMPLETE ==='",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 1,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

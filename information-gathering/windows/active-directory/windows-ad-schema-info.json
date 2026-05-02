@@ -1,0 +1,102 @@
+{
+  "slug": "windows-ad-schema-info",
+  "name": "AD Schema Information",
+  "description": "Schema version, Schema Master, custom extensions, and schema object inventory",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 180,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "schema",
+    "extensions"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-schema-version",
+      "name": "Schema Version",
+      "description": "Get AD schema version",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-schema-version",
+          "name": "Schema version",
+          "description": "Get schema version",
+          "command": "powershell -Command \"(Get-ADObject (Get-ADRootDSE).schemaNamingContext -Properties objectVersion).objectVersion | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-schema-master",
+          "name": "Schema Master",
+          "description": "Get Schema Master",
+          "command": "powershell -Command \"(Get-ADForest).SchemaMaster | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-schema-objects",
+      "name": "Schema Objects",
+      "description": "Count schema objects",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-schema-classes-count",
+          "name": "Schema classes count",
+          "description": "Count schema classes",
+          "command": "powershell -Command \"$classes = (Get-ADObject -SearchBase (Get-ADRootDSE).schemaNamingContext -Filter {objectClass -eq 'classSchema'}).Count; Write-Output \"Schema Classes: $classes\" | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-schema-attributes-count",
+          "name": "Schema attributes count",
+          "description": "Count schema attributes",
+          "command": "powershell -Command \"$attrs = (Get-ADObject -SearchBase (Get-ADRootDSE).schemaNamingContext -Filter {objectClass -eq 'attributeSchema'}).Count; Write-Output \"Schema Attributes: $attrs\" | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-custom-extensions",
+      "name": "Custom Schema Extensions",
+      "description": "Identify custom schema extensions",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-recent-schema-changes",
+          "name": "Recent schema changes",
+          "description": "Get recently modified schema objects",
+          "command": "powershell -Command \"$cutoff = (Get-Date).AddDays(-365); Get-ADObject -SearchBase (Get-ADRootDSE).schemaNamingContext -Filter {whenChanged -gt $cutoff} -Properties whenChanged, objectClass | Select-Object Name, objectClass, whenChanged | Sort-Object whenChanged -Descending | Select-Object -First 20 | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 25,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

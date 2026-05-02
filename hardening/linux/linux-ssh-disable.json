@@ -1,0 +1,69 @@
+{
+  "slug": "linux-ssh-disable",
+  "name": "Disable SSH Service (Ubuntu)",
+  "description": "Completely disables SSH service and blocks port 22 on Ubuntu systems to prevent remote access.",
+  "risk_level": "high",
+  "risk_score": 8,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "ubuntu",
+    "linux",
+    "hardening"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-network-ssh-service",
+      "name": "Stop and Disable SSH Service",
+      "description": "Stops the running SSH service and disables it from starting at boot.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-stop-ssh",
+          "name": "Stop SSH Service",
+          "command": "systemctl stop ssh.socket && systemctl stop ssh",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "rollback_command": "systemctl start ssh.socket && systemctl start ssh",
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-network-disable-ssh",
+          "name": "Disable SSH Service",
+          "command": "systemctl disable ssh.socket && systemctl disable ssh",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "rollback_command": "systemctl enable ssh.socket && systemctl enable ssh",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-firewall-ssh",
+      "name": "Block SSH Port",
+      "description": "Denies SSH traffic using UFW firewall.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-deny-ssh-ufw",
+          "name": "Deny SSH in UFW",
+          "command": "ufw deny ssh",
+          "supported_os": [
+            "linux"
+          ],
+          "timeout_seconds": 30,
+          "rollback_command": "ufw allow ssh",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

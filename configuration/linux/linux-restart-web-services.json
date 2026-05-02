@@ -1,0 +1,56 @@
+{
+  "slug": "linux-restart-web-services",
+  "name": "Restart Core Web Services",
+  "description": "Restarts common web services (NGINX, Apache, PHP-FPM) to apply new configurations.",
+  "risk_level": "medium",
+  "risk_score": 3,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "configuration",
+    "services"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-restart-nginx",
+      "name": "Restart NGINX",
+      "description": "Restarts NGINX if installed and active.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-restart-nginx-cmd",
+          "name": "systemctl restart nginx",
+          "command": "if systemctl is-active --quiet nginx; then systemctl restart nginx; echo 'NGINX restarted'; fi",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-restart-apache",
+      "name": "Restart Apache2/httpd",
+      "description": "Restarts Apache if installed and active.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-restart-apache-cmd",
+          "name": "systemctl restart apache2 or httpd",
+          "command": "if systemctl is-active --quiet apache2; then systemctl restart apache2; elif systemctl is-active --quiet httpd; then systemctl restart httpd; fi",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

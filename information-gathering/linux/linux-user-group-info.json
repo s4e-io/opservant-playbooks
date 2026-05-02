@@ -1,0 +1,366 @@
+{
+  "slug": "linux-user-group-info",
+  "name": "Linux User and Group Information Collection",
+  "description": "Comprehensive user and group information gathering for Linux systems including user accounts, group memberships, permissions, authentication settings, login history, sudo privileges, password policies, and security configurations",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 300,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "users",
+    "groups",
+    "security"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-basic",
+      "name": "Basic User Information",
+      "description": "Collect basic user account information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-current",
+          "name": "Current user",
+          "description": "Get current logged-in user",
+          "command": "whoami",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-current-id",
+          "name": "Current user ID and groups",
+          "description": "Get current user ID and groups",
+          "command": "id",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-list-all-s",
+          "name": "List all users",
+          "description": "List all users from passwd file",
+          "command": "cat /etc/passwd 2>/dev/null | grep -v \"^#\" | grep -v \"^$\" || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-count-s",
+          "name": "Count users",
+          "description": "Count total users in system",
+          "command": "wc -l /etc/passwd",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-human-s",
+          "name": "Human users (UID >= 1000)",
+          "description": "List human users with UID >= 1000",
+          "command": "awk -F: '$3 >= 1000 && $3 < 65534 {print $1 \":\" $3 \":\" $4 \":\" $5 \":\" $6}' /etc/passwd 2>/dev/null || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-system-s",
+          "name": "System users (UID < 1000)",
+          "description": "List system users with UID < 1000",
+          "command": "awk -F: '$3 < 1000 {print $1 \":\" $3 \":\" $4 \":\" $5 \":\" $6}' /etc/passwd 2>/dev/null | head -20 || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-detailed",
+      "name": "Detailed User Information",
+      "description": "Gather detailed information about user accounts",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-shells",
+          "name": "User shells",
+          "description": "List user shells",
+          "command": "awk -F: '{print $1 \":\" $7}' /etc/passwd 2>/dev/null | head -20 || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-home-dirs",
+          "name": "User home directories",
+          "description": "List user home directories",
+          "command": "awk -F: '$3 >= 1000 && $3 < 65534 {print $1 \":\" $6}' /etc/passwd 2>/dev/null || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-home-dir-sizes",
+          "name": "Home directory sizes",
+          "description": "Get home directory sizes",
+          "command": "du -sh /home/* 2>/dev/null | head -10 || echo 'No home directories accessible'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-database",
+          "name": "User database entries",
+          "description": "Get user entries from system database",
+          "command": "getent passwd | head -20",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-basic-1",
+      "name": "Basic Group Information",
+      "description": "Collect basic group information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-list-all-s-1",
+          "name": "List all groups",
+          "description": "List all groups from group file",
+          "command": "cat /etc/group 2>/dev/null | head -30 || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-count-s-1",
+          "name": "Count groups",
+          "description": "Count total groups in system",
+          "command": "wc -l /etc/group",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-s-with-gids",
+          "name": "Groups with GIDs",
+          "description": "List groups with their GIDs",
+          "command": "awk -F: '{print $1 \":\" $3}' /etc/group 2>/dev/null | head -30 || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-database-1",
+          "name": "Group database entries",
+          "description": "Get group entries from system database",
+          "command": "getent group | head -30",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-admin-sudo",
+      "name": "Admin Users and Sudo Access",
+      "description": "Identify admin users and sudo privileges",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-sudo-members",
+          "name": "Sudo group members",
+          "description": "List members of sudo group",
+          "command": "getent group sudo 2>/dev/null || getent group wheel 2>/dev/null || echo 'No sudo/wheel group found'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-sudoers-file",
+          "name": "Sudoers file",
+          "description": "Check sudoers file configuration",
+          "command": "cat /etc/sudoers 2>/dev/null | grep -v '^#' | grep -v '^$' || echo 'Cannot read sudoers file'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-sudoers-d-files",
+          "name": "Sudoers.d files",
+          "description": "List sudoers.d directory files",
+          "command": "ls -la /etc/sudoers.d/ 2>/dev/null || echo 'No sudoers.d directory'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-current-sudo",
+          "name": "Current user sudo privileges",
+          "description": "Check current user sudo privileges",
+          "command": "sudo -l 2>/dev/null || echo 'No sudo privileges or not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-login-history",
+      "name": "Login History and Activity",
+      "description": "User login history and current sessions",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-logged-in-s",
+          "name": "Currently logged in users",
+          "description": "Show currently logged in users",
+          "command": "who",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-activity",
+          "name": "Detailed user activity",
+          "description": "Show detailed user activity",
+          "command": "w",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-login-history",
+          "name": "Recent login history",
+          "description": "Show recent login history",
+          "command": "last | head -30",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-lastlog",
+          "name": "Last login information",
+          "description": "Show last login information for users",
+          "command": "lastlog | head -20",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-ssh-config",
+      "name": "SSH Keys and Configuration",
+      "description": "SSH configuration and authorized keys",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-ssh-server-config",
+          "name": "SSH server config",
+          "description": "Check SSH server configuration",
+          "command": "cat /etc/ssh/sshd_config 2>/dev/null | grep -v '^#' | grep -v '^$' || echo 'No SSH config accessible'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-ssh-service-status",
+          "name": "SSH service status",
+          "description": "Check SSH service status",
+          "command": "systemctl is-active sshd 2>/dev/null || systemctl is-active ssh 2>/dev/null || service ssh status 2>/dev/null | head -5 || echo 'SSH service status unknown'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-ssh-keys",
+          "name": "User SSH keys",
+          "description": "Check user SSH authorized keys",
+          "command": "for user in $(awk -F: '$3 >= 1000 && $3 < 65534 {print $1}' /etc/passwd 2>/dev/null | head -5); do home=$(awk -F: -v u=\"$user\" '$1==u {print $6}' /etc/passwd); if [ -f \"$home/.ssh/authorized_keys\" ]; then echo \"$user: $(wc -l < $home/.ssh/authorized_keys 2>/dev/null) keys\"; fi; done 2>/dev/null || echo 'No SSH keys accessible'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

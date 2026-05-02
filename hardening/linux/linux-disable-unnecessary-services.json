@@ -1,0 +1,94 @@
+{
+  "slug": "linux-disable-unnecessary-services",
+  "name": "Disable Unnecessary Services",
+  "description": "Disables commonly unnecessary services on Ubuntu servers that increase the attack surface, including CUPS print service, Avahi mDNS daemon, Bluetooth service, and the rpcbind NFS portmapper.",
+  "risk_level": "low",
+  "risk_score": 3,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "hardening",
+    "services"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-disable-cups",
+      "name": "Disable CUPS Print Service",
+      "description": "Stops and disables the CUPS printing daemon which is unnecessary on most servers.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-disable-cups-service",
+          "name": "Stop and Disable CUPS",
+          "command": "systemctl stop cups; systemctl disable cups; systemctl stop cups-browsed; systemctl disable cups-browsed || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-disable-avahi",
+      "name": "Disable Avahi mDNS Daemon",
+      "description": "Stops and disables the Avahi daemon used for mDNS/DNS-SD service discovery, which is unnecessary on servers and can leak information.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-disable-avahi-service",
+          "name": "Stop and Disable Avahi",
+          "command": "systemctl stop avahi-daemon; systemctl disable avahi-daemon || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-disable-bluetooth",
+      "name": "Disable Bluetooth Service",
+      "description": "Stops and disables the Bluetooth service which is unnecessary on servers.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-disable-bluetooth-service",
+          "name": "Stop and Disable Bluetooth",
+          "command": "systemctl stop bluetooth; systemctl disable bluetooth || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-disable-rpcbind",
+      "name": "Disable rpcbind",
+      "description": "Stops and disables rpcbind used for NFS port mapping, which is unnecessary unless NFS is actively used.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-disable-rpcbind-service",
+          "name": "Stop and Disable rpcbind",
+          "command": "systemctl stop rpcbind; systemctl disable rpcbind; systemctl stop rpcbind.socket; systemctl disable rpcbind.socket || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

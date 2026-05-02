@@ -1,0 +1,59 @@
+{
+  "slug": "macos-sip-check",
+  "name": "Verify System Integrity Protection (macOS)",
+  "description": "Checks whether System Integrity Protection (SIP) is enabled. SIP prevents root-level modifications to protected system directories and is a critical macOS security control. It cannot be enabled via a shell command — this playbook surfaces the current state for compliance auditing.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "darwin",
+    "macos"
+  ],
+  "target_tags": [
+    "macos",
+    "darwin",
+    "hardening"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-sip-status",
+      "name": "Check SIP Status",
+      "description": "Runs csrutil to report whether System Integrity Protection is enabled or disabled.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-sip-csrutil-status",
+          "name": "Run csrutil status",
+          "command": "csrutil status",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-sip-nvram-check",
+      "name": "Check SIP via NVRAM",
+      "description": "Reads the csr-active-config NVRAM variable as a secondary confirmation of SIP state. A value of 00000000 indicates SIP is fully enabled.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-sip-nvram-read",
+          "name": "Read csr-active-config from NVRAM",
+          "command": "nvram csr-active-config 2>/dev/null || echo 'csr-active-config not set (SIP fully enabled)'",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

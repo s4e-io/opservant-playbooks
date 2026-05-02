@@ -1,0 +1,122 @@
+{
+  "slug": "windows-ad-paw-compliance",
+  "name": "AD Privileged Access Workstation Compliance",
+  "description": "Tier 0/1/2 asset classification, cross-tier access detection, Protected Users, and authentication policies",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 240,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "paw",
+    "tier-model"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-tier-0-assets",
+      "name": "Tier 0 Assets",
+      "description": "Identify Tier 0 critical assets",
+      "timeout_seconds": 70,
+      "actions": [
+        {
+          "slug": "windows-tier0-dcs",
+          "name": "Tier 0 Domain Controllers",
+          "description": "Get Domain Controllers (Tier 0)",
+          "command": "powershell -Command \"Get-ADComputer -Filter {PrimaryGroupID -eq 516} -Properties OperatingSystem | Select-Object Name, DNSHostName, OperatingSystem | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-tier0-s",
+          "name": "Tier 0 privileged groups",
+          "description": "Get Tier 0 privileged groups",
+          "command": "powershell -Command \"$tier0Groups = @('Domain Admins', 'Enterprise Admins', 'Schema Admins', 'Administrators'); $results = foreach ($group in $tier0Groups) { try { $count = (Get-ADGroupMember $group -ErrorAction SilentlyContinue).Count; Write-Output \"$group : $count members\" } catch { Write-Output \"$group : Not accessible\" } }; $results | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-protected-s-compliance",
+      "name": "Protected Users Compliance",
+      "description": "Check Protected Users group membership",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-protected-s-members",
+          "name": "Protected Users members",
+          "description": "Get Protected Users members",
+          "command": "powershell -Command \"try { Get-ADGroupMember 'Protected Users' -ErrorAction SilentlyContinue | Select-Object SamAccountName, Name, objectClass | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'Protected Users group empty or not accessible' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-authentication-policies",
+      "name": "Authentication Policies",
+      "description": "Check authentication policies and silos",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-auth-policies",
+          "name": "Authentication policies",
+          "description": "Get authentication policies",
+          "command": "powershell -Command \"try { Get-ADAuthenticationPolicy -Filter * | Select-Object Name, Enforce, UserAllowedToAuthenticateFrom | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'No authentication policies configured or cmdlet not available' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-auth-silos",
+          "name": "Authentication policy silos",
+          "description": "Get authentication policy silos",
+          "command": "powershell -Command \"try { Get-ADAuthenticationPolicySilo -Filter * | Select-Object Name, Enforce, UserAuthenticationPolicy, ComputerAuthenticationPolicy | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'No authentication silos configured' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-paw-compliance-summary",
+      "name": "PAW Compliance Summary",
+      "description": "Generate PAW compliance summary",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-paw-summary",
+          "name": "PAW compliance summary",
+          "description": "PAW compliance summary",
+          "command": "powershell -Command \"$dcCount = (Get-ADComputer -Filter {PrimaryGroupID -eq 516}).Count; try { $protectedCount = (Get-ADGroupMember 'Protected Users' -ErrorAction SilentlyContinue).Count } catch { $protectedCount = 0 }; Write-Output '=== PAW COMPLIANCE SUMMARY ==='; Write-Output \"Tier 0 DCs: $dcCount\"; Write-Output \"Protected Users: $protectedCount\"; Write-Output '=== END ===' | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

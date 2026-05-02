@@ -1,0 +1,318 @@
+{
+  "slug": "windows-ad-user-enumeration",
+  "name": "Active Directory User Accounts Enumeration - Comprehensive",
+  "description": "Comprehensive user account enumeration including active/disabled users, password policies, privileged accounts, service accounts, inactive accounts, and password security analysis",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 420,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "users",
+    "accounts"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-all-s-enumeration-1",
+      "name": "All Users Enumeration",
+      "description": "Enumerate all user accounts in the domain",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-all-s-1",
+          "name": "Get all user accounts",
+          "description": "Get all AD user accounts basic info",
+          "command": "powershell -Command \"Get-ADUser -Filter * -Properties SamAccountName, DisplayName, UserPrincipalName, Enabled, Created, Modified | Select-Object SamAccountName, DisplayName, UserPrincipalName, Enabled, Created, Modified | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-count-s-1",
+          "name": "Count total users",
+          "description": "Count total users in domain",
+          "command": "powershell -Command \"$totalUsers = (Get-ADUser -Filter *).Count; Write-Output \"Total domain users: $totalUsers\" | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-s-with-email",
+          "name": "Users with email addresses",
+          "description": "List user accounts with email addresses",
+          "command": "powershell -Command \"Get-ADUser -Filter * -Properties mail, EmailAddress | Where-Object {$_.mail -ne $null -or $_.EmailAddress -ne $null} | Select-Object SamAccountName, mail, EmailAddress, Enabled | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-account-status",
+      "name": "User Account Status Analysis",
+      "description": "Analyze enabled, disabled, and locked accounts",
+      "timeout_seconds": 80,
+      "actions": [
+        {
+          "slug": "windows-enabled-s-count",
+          "name": "Count enabled users",
+          "description": "Get enabled user accounts",
+          "command": "powershell -Command \"$enabled = Get-ADUser -Filter {Enabled -eq $true} | Measure-Object | Select-Object -ExpandProperty Count; Write-Output \"Enabled users: $enabled\" | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-disabled-s",
+          "name": "List disabled users",
+          "description": "Get disabled user accounts",
+          "command": "powershell -Command \"Get-ADUser -Filter {Enabled -eq $false} -Properties SamAccountName, DisplayName, WhenChanged | Select-Object SamAccountName, DisplayName, Enabled, WhenChanged | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-locked-out-s",
+          "name": "List locked out users",
+          "description": "Get locked out user accounts",
+          "command": "powershell -Command \"Search-ADAccount -LockedOut -UsersOnly | Select-Object SamAccountName, Name, LockedOut, LockoutTime | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-s-with-expiration",
+          "name": "Users with account expiration",
+          "description": "Get users with account expiration set",
+          "command": "powershell -Command \"Get-ADUser -Filter {AccountExpirationDate -like '*'} -Properties AccountExpirationDate | Select-Object SamAccountName, DisplayName, AccountExpirationDate, Enabled | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-password-policy-status",
+      "name": "Password Policy Status",
+      "description": "Identify accounts with password policy issues",
+      "timeout_seconds": 80,
+      "actions": [
+        {
+          "slug": "windows-password-never-expires",
+          "name": "Users with password never expires",
+          "description": "Get users with password never expires",
+          "command": "powershell -Command \"Get-ADUser -Filter {PasswordNeverExpires -eq $true} -Properties PasswordNeverExpires, PasswordLastSet | Select-Object SamAccountName, DisplayName, Enabled, PasswordNeverExpires, PasswordLastSet | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-password-not-required",
+          "name": "Users with password not required",
+          "description": "Get users with password not required",
+          "command": "powershell -Command \"Get-ADUser -Filter {PasswordNotRequired -eq $true} -Properties PasswordNotRequired | Select-Object SamAccountName, DisplayName, Enabled, PasswordNotRequired | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-reversible-encryption",
+          "name": "Users with reversible encryption",
+          "description": "Get users with reversible password encryption",
+          "command": "powershell -Command \"Get-ADUser -Filter {AllowReversiblePasswordEncryption -eq $true} -Properties AllowReversiblePasswordEncryption | Select-Object SamAccountName, DisplayName, Enabled, AllowReversiblePasswordEncryption | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-old-passwords",
+          "name": "Users with old passwords",
+          "description": "Get users with old passwords (>180 days)",
+          "command": "powershell -Command \"$cutoffDate = (Get-Date).AddDays(-180); Get-ADUser -Filter * -Properties PasswordLastSet | Where-Object {$_.PasswordLastSet -lt $cutoffDate -and $_.PasswordLastSet -ne $null} | Select-Object SamAccountName, DisplayName, PasswordLastSet, Enabled | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 25,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-privileged-s",
+      "name": "Privileged User Accounts",
+      "description": "Identify users with privileged access",
+      "timeout_seconds": 70,
+      "actions": [
+        {
+          "slug": "windows-domain-admins",
+          "name": "Domain Admins members",
+          "description": "Get Domain Admins members",
+          "command": "powershell -Command \"Get-ADGroupMember -Identity 'Domain Admins' -Recursive | Select-Object SamAccountName, Name, objectClass | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-enterprise-admins",
+          "name": "Enterprise Admins members",
+          "description": "Get Enterprise Admins members",
+          "command": "powershell -Command \"try { Get-ADGroupMember -Identity 'Enterprise Admins' -Recursive | Select-Object SamAccountName, Name, objectClass | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'Enterprise Admins group not accessible or not in root domain' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-admin-count-s",
+          "name": "Users with AdminCount attribute",
+          "description": "Get users with AdminCount=1",
+          "command": "powershell -Command \"Get-ADUser -LDAPFilter '(adminCount=1)' -Properties adminCount, whenChanged | Select-Object SamAccountName, DisplayName, Enabled, adminCount, whenChanged | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-delegated-s",
+          "name": "Users with delegation",
+          "description": "Get users with delegation privileges",
+          "command": "powershell -Command \"Get-ADUser -Filter {TrustedForDelegation -eq $true} -Properties TrustedForDelegation, ServicePrincipalName | Select-Object SamAccountName, DisplayName, TrustedForDelegation, ServicePrincipalName | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-service-accounts-1",
+      "name": "Service Accounts Detection",
+      "description": "Identify service accounts and accounts with SPNs",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-spn-accounts-1",
+          "name": "Accounts with SPNs",
+          "description": "Get accounts with Service Principal Names",
+          "command": "powershell -Command \"Get-ADUser -Filter {ServicePrincipalName -like '*'} -Properties ServicePrincipalName, PasswordLastSet | Select-Object SamAccountName, DisplayName, Enabled, ServicePrincipalName, PasswordLastSet | Format-List | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-managed-service-accounts",
+          "name": "Managed Service Accounts",
+          "description": "Get managed service accounts (MSA)",
+          "command": "powershell -Command \"try { Get-ADServiceAccount -Filter * | Select-Object SamAccountName, Name, Enabled, DistinguishedName | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'No managed service accounts found or cmdlet not available' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-asrep-roastable-1",
+          "name": "AS-REP roastable accounts",
+          "description": "Get users with Kerberos pre-auth not required (AS-REP roastable)",
+          "command": "powershell -Command \"Get-ADUser -Filter {DoesNotRequirePreAuth -eq $true} -Properties DoesNotRequirePreAuth, PasswordLastSet | Select-Object SamAccountName, DisplayName, Enabled, DoesNotRequirePreAuth, PasswordLastSet | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-inactive-stale-accounts",
+      "name": "Inactive and Stale Accounts",
+      "description": "Find inactive accounts and accounts that never logged on",
+      "timeout_seconds": 70,
+      "actions": [
+        {
+          "slug": "windows-inactive-90-days-1",
+          "name": "Inactive users (90+ days)",
+          "description": "Get inactive users (no logon in 90 days)",
+          "command": "powershell -Command \"$inactiveDate = (Get-Date).AddDays(-90); Get-ADUser -Filter * -Properties LastLogonDate | Where-Object {$_.LastLogonDate -lt $inactiveDate -and $_.LastLogonDate -ne $null -and $_.Enabled -eq $true} | Select-Object SamAccountName, DisplayName, LastLogonDate, Enabled | Sort-Object LastLogonDate | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-never-logged-on-1",
+          "name": "Users who never logged on",
+          "description": "Get users who never logged on",
+          "command": "powershell -Command \"Get-ADUser -Filter * -Properties LastLogonDate | Where-Object {$_.LastLogonDate -eq $null -and $_.Enabled -eq $true} | Select-Object SamAccountName, DisplayName, Created, Enabled | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-summary-stats",
+          "name": "User account statistics",
+          "description": "Get user account summary statistics",
+          "command": "powershell -Command \"$total = (Get-ADUser -Filter *).Count; $enabled = (Get-ADUser -Filter {Enabled -eq $true}).Count; $disabled = (Get-ADUser -Filter {Enabled -eq $false}).Count; $pwdNeverExpires = (Get-ADUser -Filter {PasswordNeverExpires -eq $true}).Count; Write-Output '=== USER ACCOUNT SUMMARY ==='; Write-Output \"Total Users: $total\"; Write-Output \"Enabled Users: $enabled\"; Write-Output \"Disabled Users: $disabled\"; Write-Output \"Password Never Expires: $pwdNeverExpires\"; Write-Output '=== END OF SUMMARY ===' | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 25,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

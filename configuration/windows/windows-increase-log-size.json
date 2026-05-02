@@ -1,0 +1,48 @@
+{
+  "slug": "windows-increase-log-size",
+  "name": "Increase Security Event Log Size",
+  "description": "Increases the maximum size of the Security and System Event Logs to 256MB to retain more historical events.",
+  "risk_level": "low",
+  "risk_score": 3,
+  "timeout_seconds": 30,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "configuration",
+    "logs"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-wevtutil-sl",
+      "name": "Set Max Log Sizes",
+      "description": "Uses wevtutil to set max log size to ~256MB (268435456 bytes).",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-set-security-log",
+          "name": "Set Security Log Size",
+          "command": "wevtutil sl Security /ms:268435456",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-set-system-log",
+          "name": "Set System Log Size",
+          "command": "wevtutil sl System /ms:268435456",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

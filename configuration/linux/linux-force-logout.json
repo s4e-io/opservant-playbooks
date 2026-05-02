@@ -1,0 +1,37 @@
+{
+  "slug": "linux-force-logout",
+  "name": "Force All Users Logout",
+  "description": "Kills all processes for all logged-in SSH and TTY sessions, forcing a system-wide user logout (excluding root). Useful during an active incident.",
+  "risk_level": "high",
+  "risk_score": 8,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "configuration",
+    "users"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-kill-user-sessions",
+      "name": "Kill User Sessions",
+      "description": "Terminates all PTS/TTY processes for non-root users.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-killall-users",
+          "name": "Kill user processes",
+          "command": "for u in $(users | tr ' ' '\\n' | sort -u | grep -v 'root'); do pkill -KILL -u $u; done",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "high",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

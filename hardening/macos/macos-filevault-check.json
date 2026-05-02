@@ -1,0 +1,60 @@
+{
+  "slug": "macos-filevault-check",
+  "name": "Verify FileVault Disk Encryption (macOS)",
+  "description": "Checks the FileVault full-disk encryption status and enables FileVault if it is not already active, protecting data at rest in the event of physical theft.",
+  "risk_level": "high",
+  "risk_score": 8,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "darwin",
+    "macos"
+  ],
+  "target_tags": [
+    "macos",
+    "darwin",
+    "hardening"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-fv-status-check",
+      "name": "Check FileVault Status",
+      "description": "Queries the current FileVault encryption state using fdesetup.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-fv-status",
+          "name": "Run fdesetup status",
+          "command": "fdesetup status",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-fv-enable",
+      "name": "Enable FileVault",
+      "description": "Enables FileVault full-disk encryption. The system will generate a recovery key and encryption will proceed in the background. A user password is required.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-fv-enable-deferred",
+          "name": "Enable FileVault (deferred)",
+          "command": "fdesetup enable -defer /var/db/.FileVaultEnabled",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "high",
+          "timeout_seconds": 30,
+          "rollback_command": "fdesetup disable",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

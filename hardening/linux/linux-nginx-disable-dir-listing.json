@@ -1,0 +1,56 @@
+{
+  "slug": "linux-nginx-disable-dir-listing",
+  "name": "Disable Nginx Directory Listing",
+  "description": "Disables directory listing (autoindex) in Nginx configurations to prevent directory traversal and information disclosure on Linux systems.",
+  "risk_level": "medium",
+  "risk_score": 5,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "nginx",
+    "linux",
+    "hardening"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-nginx-disable-autoindex",
+      "name": "Disable Autoindex Directive",
+      "description": "Finds and disables 'autoindex on' directives in Nginx configuration files.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-nginx-enforce-autoindex-off",
+          "name": "Set Autoindex Off",
+          "command": "find /etc/nginx -type f -name '*.conf' -print0 | xargs -0 sed -i 's/autoindex on;/autoindex off;/g' && find /etc/nginx -type f -name 'default' -print0 | xargs -0 sed -i 's/autoindex on;/autoindex off;/g'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-nginx-reload",
+      "name": "Reload Nginx Service",
+      "description": "Reloads the Nginx service to apply configuration changes.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-nginx-systemctl-reload",
+          "name": "Reload Nginx",
+          "command": "systemctl reload nginx",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

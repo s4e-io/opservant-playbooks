@@ -1,0 +1,37 @@
+{
+  "slug": "linux-firewall-check",
+  "name": "Linux Firewall Status Check",
+  "description": "Checks if UFW firewall is active or inactive on Linux systems.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 30,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "firewall",
+    "security"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-network-firewall-status",
+      "name": "Check Firewall Status",
+      "description": "Checks if UFW firewall is active or inactive.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-firewall-ufw-status",
+          "name": "UFW Status Check",
+          "command": "ufw status | head -1",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

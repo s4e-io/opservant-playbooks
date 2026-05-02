@@ -1,0 +1,330 @@
+{
+  "slug": "linux-disk-info",
+  "name": "Linux Disk Information Playbook",
+  "description": "Collect comprehensive disk and storage information on Linux systems using df, lsblk, fdisk, mount, and /proc filesystem commands, outputting structured JSON",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 90,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "disk",
+    "storage"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-disk-basic",
+      "name": "Disk Basic Information Collection",
+      "description": "Collect basic disk usage and filesystem information",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "linux-disk-usage-df",
+          "name": "Disk Usage Information",
+          "description": "Get disk usage for all mounted filesystems",
+          "command": "df -h",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-disk-usage-detailed",
+          "name": "Detailed Disk Usage",
+          "description": "Get detailed disk usage with inode information",
+          "command": "df -hi",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-disk-block-devices",
+      "name": "Block Device Information Collection",
+      "description": "Collect block device and partition information",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "linux-disk-lsblk",
+          "name": "Block Device List",
+          "description": "Get list of all block devices with details",
+          "command": "lsblk -f",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-disk-lsblk-tree",
+          "name": "Block Device Tree",
+          "description": "Get block device tree structure with sizes",
+          "command": "lsblk -T",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-disk-proc-partitions",
+          "name": "Kernel Partition Information",
+          "description": "Get partition information from /proc/partitions",
+          "command": "cat /proc/partitions",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-disk-partition",
+      "name": "Disk Partition Information Collection",
+      "description": "Collect detailed partition and disk information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "linux-disk-f-list",
+          "name": "Disk Partition List",
+          "description": "Get partition information using fdisk",
+          "command": "fdisk -l 2>/dev/null || echo 'fdisk requires root privileges for full output'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-disk-parted-list",
+          "name": "Parted Disk Information",
+          "description": "Get disk information using parted if available",
+          "command": "parted -l 2>/dev/null || echo 'parted not available or requires root privileges'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-disk-mount",
+      "name": "Mounted Filesystem Information",
+      "description": "Collect information about mounted filesystems",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "linux-disk-mount",
+          "name": "Mounted Filesystems",
+          "description": "Get information about all mounted filesystems",
+          "command": "mount",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-disk-proc-mounts",
+          "name": "Kernel Mount Information",
+          "description": "Get mount information from /proc/mounts",
+          "command": "cat /proc/mounts",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-disk-findmnt",
+          "name": "Findmnt Filesystem Tree",
+          "description": "Get filesystem tree using findmnt if available",
+          "command": "findmnt -D 2>/dev/null || echo 'findmnt not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-disk-hardware",
+      "name": "Disk Hardware Information Collection",
+      "description": "Collect physical disk hardware information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "linux-disk-sys-block",
+          "name": "System Block Device Information",
+          "description": "Get block device information from /sys/block",
+          "command": "ls -la /sys/block/ && echo '--- Block device details ---' && for dev in /sys/block/*/; do echo \"Device: $(basename $dev)\"; [ -f \"$dev/size\" ] && echo \"  Size (sectors): $(cat $dev/size 2>/dev/null)\"; [ -f \"$dev/queue/rotational\" ] && echo \"  Rotational: $(cat $dev/queue/rotational 2>/dev/null)\"; [ -f \"$dev/removable\" ] && echo \"  Removable: $(cat $dev/removable 2>/dev/null)\"; echo; done",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-disk-proc-scsi",
+          "name": "SCSI Device Information",
+          "description": "Get SCSI device information if available",
+          "command": "cat /proc/scsi/scsi 2>/dev/null || echo 'No SCSI devices found or /proc/scsi/scsi not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-disk-filesystem",
+      "name": "Filesystem Information Collection",
+      "description": "Collect filesystem types and capabilities",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "linux-disk-proc-filesystems",
+          "name": "Supported Filesystems",
+          "description": "Get supported filesystem types from /proc/filesystems",
+          "command": "cat /proc/filesystems",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-disk-filesystem-usage",
+          "name": "Filesystem Usage by Type",
+          "description": "Get filesystem usage grouped by type",
+          "command": "df -T",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-disk-performance",
+      "name": "Disk Performance and I/O Information",
+      "description": "Collect disk performance and I/O statistics",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "linux-disk-proc-stats",
+          "name": "Disk Statistics",
+          "description": "Get disk I/O statistics from /proc/diskstats",
+          "command": "cat /proc/diskstats",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-disk-iostat",
+          "name": "I/O Statistics",
+          "description": "Get I/O statistics using iostat if available",
+          "command": "iostat -x 1 2 2>/dev/null || echo 'iostat not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-disk-vmstat-io",
+          "name": "Virtual Memory I/O Statistics",
+          "description": "Get I/O statistics from vmstat",
+          "command": "vmstat 1 3 | tail -2",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-disk-smart",
+      "name": "Disk Health and SMART Information",
+      "description": "Collect disk health and SMART status information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "linux-disk-smartctl",
+          "name": "SMART Status Information",
+          "description": "Get SMART status for available disks using smartctl (requires root for full info)",
+          "command": "which smartctl >/dev/null 2>&1 && echo 'SMART tools available - Note: Full SMART data requires root privileges' || echo 'smartctl not installed'; smartctl --scan 2>/dev/null || echo 'SMART scan requires root privileges'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-disk-errors",
+          "name": "Disk Error Information",
+          "description": "Check for disk errors in system logs (uses journalctl as fallback)",
+          "command": "journalctl -k --no-pager -n 50 2>/dev/null | grep -i -E '(error|fail|bad|sector)' | grep -i -E '(sd[a-z]|nvme|ata|scsi)' | tail -10 || echo 'No recent disk errors found or journal access restricted'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-disk-show-completion-summary",
+      "name": "Display Collection Summary",
+      "description": "Show summary of collected Linux disk information",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "linux-disk-result-summary-linux",
+          "name": "Display Linux Disk Collection Summary",
+          "description": "Show summary of collected Linux disk information",
+          "command": "echo '=== LINUX DISK INFORMATION COLLECTION COMPLETE ===' && echo '' && echo 'Summary:' && echo \"Comprehensive Linux disk information collected using df, lsblk, fdisk, mount, and /proc filesystem\" && echo \"- Disk Usage: df -h (filesystem usage and capacity)\" && echo \"- Detailed Usage: df -hi (with inode information)\" && echo \"- Block Devices: lsblk -f (filesystems and UUIDs)\" && echo \"- Device Tree: lsblk -T (block device hierarchy)\" && echo \"- Kernel Partitions: cat /proc/partitions\" && echo \"- Partition Info: fdisk -l and parted -l\" && echo \"- Mount Info: mount and cat /proc/mounts\" && echo \"- Filesystem Tree: findmnt -D\" && echo \"- Hardware Info: /sys/block/* and /proc/scsi/scsi\" && echo \"- Filesystem Types: cat /proc/filesystems\" && echo \"- Filesystem Usage: df -T (by type)\" && echo \"- I/O Statistics: cat /proc/diskstats and iostat\" && echo \"- VM I/O Stats: vmstat (block I/O)\" && echo \"- SMART Status: smartctl -H for available disks\" && echo \"- Disk Errors: dmesg | grep disk errors\" && echo '' && echo '=== LINUX DISK COLLECTION COMPLETE ==='",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

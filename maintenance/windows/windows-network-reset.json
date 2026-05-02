@@ -1,0 +1,56 @@
+{
+  "slug": "windows-network-reset",
+  "name": "Network Reset (DNS/DHCP)",
+  "description": "Resets the network interface by flushing the DNS resolver cache and renewing the DHCP lease.",
+  "risk_level": "low",
+  "risk_score": 3,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "maintenance",
+    "network"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-flush-dns",
+      "name": "Flush DNS Cache",
+      "description": "Clears the DNS resolver cache.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-ipconfig-flushdns",
+          "name": "Run ipconfig /flushdns",
+          "command": "ipconfig /flushdns",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-renew-dhcp",
+      "name": "Renew DHCP Lease",
+      "description": "Releases and renews the IP address from the DHCP server.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-ipconfig-renew",
+          "name": "Run ipconfig /renew",
+          "command": "ipconfig /release && ipconfig /renew",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 45,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "slug": "linux-os-detection",
+  "name": "Linux OS Detection",
+  "description": "Comprehensive Linux OS detection using multiple checks (uname, /proc, /etc/os-release, hostnamectl) with terminal-only output",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "detect",
+    "diagnostics"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-detection-signals",
+      "name": "Linux Detection Signals",
+      "description": "Run individual detection checks to verify Linux",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "linux-check-uname",
+          "name": "Check Kernel Name",
+          "description": "Verify system reports Linux kernel",
+          "command": "uname -s",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-check-proc-version",
+          "name": "Check /proc/version",
+          "description": "Verify /proc/version contains Linux",
+          "command": "cat /proc/version",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-check-os-release",
+          "name": "Check /etc/os-release",
+          "description": "Verify /etc/os-release file exists",
+          "command": "cat /etc/os-release",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-check-lsb-release",
+          "name": "Check LSB Release",
+          "description": "Verify lsb_release command or /etc/lsb-release exists",
+          "command": "lsb_release -a",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-check-proc-sys",
+          "name": "Check /proc/sys/kernel/ostype",
+          "description": "Verify /proc/sys/kernel/ostype contains Linux",
+          "command": "cat /proc/sys/kernel/ostype",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-check-hostnamectl",
+          "name": "Check hostnamectl Command",
+          "description": "Verify hostnamectl shows Linux operating system",
+          "command": "hostnamectl",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-check-etc-issue",
+          "name": "Check /etc/issue File",
+          "description": "Verify /etc/issue contains Linux distribution info",
+          "command": "cat /etc/issue",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-display-result",
+      "name": "Display Detection Result",
+      "description": "Evaluate signals and display result to terminal",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "linux-evaluate-and-display",
+          "name": "Evaluate and Display Detection Result",
+          "description": "Evaluate signals and display final detection result to terminal",
+          "command": "echo ''; echo '=== LINUX DETECTION RESULT ==='; echo ''; if [ \"$(uname -s)\" = \"Linux\" ]; then echo 'is_linux: true'; else echo 'is_linux: false'; fi; echo ''; echo '=== DETECTION COMPLETE ==='",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "slug": "windows-disable-guest-account",
+  "name": "Disable Guest Account",
+  "description": "Disables the built-in Windows Guest account to prevent unauthorized anonymous access. The Guest account allows unauthenticated users to access the system with limited privileges, which poses a security risk.",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "accounts"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-disable-guest",
+      "name": "Disable Guest Account",
+      "description": "Disables the built-in Guest account and verifies it is disabled.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-disable-guest-account",
+          "name": "Disable Guest Account",
+          "command": "net user Guest /active:no",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "net user Guest /active:yes",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-verify-guest-disabled",
+          "name": "Verify Guest Account Disabled",
+          "command": "powershell -Command \"Get-LocalUser -Name Guest | Select-Object Name, Enabled | Format-List\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

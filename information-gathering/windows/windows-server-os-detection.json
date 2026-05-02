@@ -1,0 +1,106 @@
+{
+  "slug": "windows-server-os-detection",
+  "name": "Windows Server OS Detection",
+  "description": "Detect Windows Server and collect all command outputs in a single text file for review",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "server",
+    "detect"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-basic-detection-checks",
+      "name": "Basic Windows Detection Checks",
+      "description": "Run basic detection checks and save outputs",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "windows-check-os-name-1",
+          "name": "Check OS Name",
+          "description": "Check OS environment variable",
+          "command": "powershell -c 'Write-Output $env:OS'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-check-system-1",
+          "name": "Check SystemInfo Command",
+          "description": "Run systeminfo to verify Windows",
+          "command": "systeminfo | Select-Object -First 10",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-server-specific-checks",
+      "name": "Windows Server Specific Detection",
+      "description": "Run server-specific checks and save outputs",
+      "timeout_seconds": 45,
+      "actions": [
+        {
+          "slug": "windows-check-server-edition",
+          "name": "Check Server Edition",
+          "description": "Get server edition from registry",
+          "command": "powershell -c '(Get-ItemProperty -Path ''HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion'').ProductName'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-check-server-manager",
+          "name": "Check Server Manager",
+          "description": "Check if ServerManager service exists",
+          "command": "powershell -c 'if (Get-Service -Name ServerManager -ErrorAction SilentlyContinue) { Write-Output ''ServerManager service exists'' } else { Write-Output ''ServerManager service not found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-check-server-roles",
+          "name": "Check Server Roles",
+          "description": "Check if Get-WindowsFeature cmdlet is available",
+          "command": "powershell -c 'try { if (Get-Command Get-WindowsFeature -ErrorAction SilentlyContinue) { Write-Output ''Get-WindowsFeature available'' } else { Write-Output ''Get-WindowsFeature not available'' } } catch { Write-Output ''Not a Windows Server'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-check-installation-type",
+          "name": "Check Installation Type",
+          "description": "Get installation type from registry",
+          "command": "powershell -c '(Get-ItemProperty -Path ''HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion'').InstallationType'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

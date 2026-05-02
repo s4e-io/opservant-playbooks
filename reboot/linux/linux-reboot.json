@@ -1,0 +1,38 @@
+{
+  "slug": "linux-reboot",
+  "name": "Reboot System (Linux)",
+  "description": "Initiates a system reboot on Linux systems.",
+  "risk_level": "high",
+  "risk_score": 5,
+  "timeout_seconds": 300,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "maintenance",
+    "reboot"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-os-reboot",
+      "name": "Reboot System",
+      "description": "Trigger a system restart immediately.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-os-reboot-now",
+          "name": "Execute Reboot",
+          "description": "Executes the shutdown command to restart the system immediately.",
+          "command": "shutdown -r now",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

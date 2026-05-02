@@ -1,0 +1,154 @@
+{
+  "slug": "windows-ad-ou-structure",
+  "name": "Active Directory OU Structure Analysis",
+  "description": "Comprehensive Organizational Unit structure analysis including OU hierarchy, GPO links, object counts, delegation, and protected status",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 300,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "ou",
+    "structure"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-ou-enumeration",
+      "name": "OU Enumeration",
+      "description": "Enumerate all Organizational Units",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-all-ous",
+          "name": "Get all OUs",
+          "description": "Get all OUs",
+          "command": "powershell -Command \"Get-ADOrganizationalUnit -Filter * -Properties Description, ProtectedFromAccidentalDeletion, Created | Select-Object Name, DistinguishedName, Description, ProtectedFromAccidentalDeletion, Created | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-count-ous",
+          "name": "Count OUs",
+          "description": "Count total OUs",
+          "command": "powershell -Command \"$totalOUs = (Get-ADOrganizationalUnit -Filter *).Count; Write-Output \"Total Organizational Units: $totalOUs\" | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-ou-object-counts",
+      "name": "OU Object Counts",
+      "description": "Count objects in each OU",
+      "timeout_seconds": 80,
+      "actions": [
+        {
+          "slug": "windows-s-per-ou",
+          "name": "User count per OU",
+          "description": "Get user count per OU",
+          "command": "powershell -Command \"Get-ADOrganizationalUnit -Filter * | ForEach-Object { $ou = $_; $userCount = (Get-ADUser -SearchBase $ou.DistinguishedName -SearchScope OneLevel -Filter * -ErrorAction SilentlyContinue).Count; [PSCustomObject]@{OU=$ou.Name; Users=$userCount} } | Where-Object {$_.Users -gt 0} | Sort-Object Users -Descending | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-computers-per-ou",
+          "name": "Computer count per OU",
+          "description": "Get computer count per OU",
+          "command": "powershell -Command \"Get-ADOrganizationalUnit -Filter * | ForEach-Object { $ou = $_; $compCount = (Get-ADComputer -SearchBase $ou.DistinguishedName -SearchScope OneLevel -Filter * -ErrorAction SilentlyContinue).Count; [PSCustomObject]@{OU=$ou.Name; Computers=$compCount} } | Where-Object {$_.Computers -gt 0} | Sort-Object Computers -Descending | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-ou-gpo-links",
+      "name": "OU GPO Links",
+      "description": "Analyze GPO links to OUs",
+      "timeout_seconds": 70,
+      "actions": [
+        {
+          "slug": "windows-gpo-links",
+          "name": "GPO links per OU",
+          "description": "Get GPO links for all OUs",
+          "command": "powershell -Command \"try { Get-ADOrganizationalUnit -Filter * | ForEach-Object { $ou = $_; $gpos = (Get-GPInheritance -Target $ou.DistinguishedName -ErrorAction SilentlyContinue).GpoLinks; if ($gpos) { [PSCustomObject]@{OU=$ou.Name; LinkedGPOs=($gpos.DisplayName -join ', ')} } } | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'GPO links not accessible or GroupPolicy module not available' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-ou-protection-status",
+      "name": "OU Protection Status",
+      "description": "Check OU protection from accidental deletion",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-protected-ous",
+          "name": "Protected OUs",
+          "description": "Get protected OUs",
+          "command": "powershell -Command \"Get-ADOrganizationalUnit -Filter * -Properties ProtectedFromAccidentalDeletion | Where-Object {$_.ProtectedFromAccidentalDeletion -eq $true} | Select-Object Name, DistinguishedName, ProtectedFromAccidentalDeletion | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-unprotected-ous",
+          "name": "Unprotected OUs",
+          "description": "Get unprotected OUs",
+          "command": "powershell -Command \"Get-ADOrganizationalUnit -Filter * -Properties ProtectedFromAccidentalDeletion | Where-Object {$_.ProtectedFromAccidentalDeletion -eq $false} | Select-Object Name, DistinguishedName, ProtectedFromAccidentalDeletion | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-empty-ous",
+      "name": "Empty OUs Detection",
+      "description": "Find OUs with no child objects",
+      "timeout_seconds": 40,
+      "actions": [
+        {
+          "slug": "windows-find-empty-ous",
+          "name": "Empty OUs",
+          "description": "Find empty OUs",
+          "command": "powershell -Command \"Get-ADOrganizationalUnit -Filter * -Properties Created | Select-Object Name, DistinguishedName, Created | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 25,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

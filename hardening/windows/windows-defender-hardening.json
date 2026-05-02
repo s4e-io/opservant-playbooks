@@ -1,0 +1,137 @@
+{
+  "slug": "windows-defender-hardening",
+  "name": "Windows Defender Hardening",
+  "description": "Hardens Windows Defender by enabling real-time protection, cloud-delivered protection, automatic sample submission, PUA (Potentially Unwanted Application) detection, and controlled folder access to protect against ransomware.",
+  "risk_level": "medium",
+  "risk_score": 4,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "antivirus"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-defender-realtime",
+      "name": "Enable Real-Time Protection",
+      "description": "Enables real-time monitoring of files and processes for malware.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-defender-enable-realtime",
+          "name": "Enable Real-Time Protection",
+          "command": "powershell -Command \"Set-MpPreference -DisableRealtimeMonitoring $false\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "rollback_command": "powershell -Command \"Set-MpPreference -DisableRealtimeMonitoring $true\"",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-defender-cloud",
+      "name": "Enable Cloud-Delivered Protection",
+      "description": "Enables cloud-based protection for faster threat identification using Microsoft cloud intelligence.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-defender-enable-cloud",
+          "name": "Enable Cloud Protection",
+          "command": "powershell -Command \"Set-MpPreference -MAPSReporting Advanced\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "rollback_command": "powershell -Command \"Set-MpPreference -MAPSReporting Disabled\"",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-defender-sample-submission",
+      "name": "Enable Automatic Sample Submission",
+      "description": "Allows Defender to automatically send suspicious file samples to Microsoft for analysis.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-defender-enable-samples",
+          "name": "Enable Sample Submission",
+          "command": "powershell -Command \"Set-MpPreference -SubmitSamplesConsent SendAllSamples\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "rollback_command": "powershell -Command \"Set-MpPreference -SubmitSamplesConsent NeverSend\"",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-defender-pua",
+      "name": "Enable PUA Detection",
+      "description": "Enables detection and blocking of Potentially Unwanted Applications such as adware and bundleware.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-defender-enable-pua",
+          "name": "Enable PUA Protection",
+          "command": "powershell -Command \"Set-MpPreference -PUAProtection Enabled\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "rollback_command": "powershell -Command \"Set-MpPreference -PUAProtection Disabled\"",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-defender-controlled-folders",
+      "name": "Enable Controlled Folder Access",
+      "description": "Enables controlled folder access to protect important folders from unauthorized changes by ransomware and other malicious software.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-defender-enable-cfa",
+          "name": "Enable Controlled Folder Access",
+          "command": "powershell -Command \"Set-MpPreference -EnableControlledFolderAccess Enabled\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "rollback_command": "powershell -Command \"Set-MpPreference -EnableControlledFolderAccess Disabled\"",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-defender-verify",
+      "name": "Verify Defender Settings",
+      "description": "Displays current Defender configuration to verify all hardening settings were applied.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-defender-verify-settings",
+          "name": "Show Defender Status",
+          "command": "powershell -Command \"Get-MpPreference | Select-Object DisableRealtimeMonitoring, MAPSReporting, SubmitSamplesConsent, PUAProtection, EnableControlledFolderAccess | Format-List\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

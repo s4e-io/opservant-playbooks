@@ -1,0 +1,40 @@
+{
+  "slug": "macos-reboot",
+  "name": "Reboot System (macOS)",
+  "description": "Initiates a system reboot on macOS systems.",
+  "risk_level": "high",
+  "risk_score": 5,
+  "timeout_seconds": 300,
+  "supported_os": [
+    "darwin",
+    "macos"
+  ],
+  "target_tags": [
+    "macos",
+    "maintenance",
+    "reboot"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-os-reboot",
+      "name": "Reboot System",
+      "description": "Trigger a system restart immediately.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-os-reboot-now",
+          "name": "Execute Reboot",
+          "description": "Executes the shutdown command to restart the system immediately.",
+          "command": "shutdown -r now",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

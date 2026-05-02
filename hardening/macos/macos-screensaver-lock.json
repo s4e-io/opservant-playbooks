@@ -1,0 +1,82 @@
+{
+  "slug": "macos-screensaver-lock",
+  "name": "Require Password on Screensaver/Sleep (macOS)",
+  "description": "Configures macOS to require a password immediately after the screensaver activates or the display sleeps, preventing unauthorized physical access to unlocked sessions.",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "darwin",
+    "macos"
+  ],
+  "target_tags": [
+    "macos",
+    "darwin",
+    "hardening"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-ss-require-password",
+      "name": "Require Password After Screensaver",
+      "description": "Sets askForPassword=1 so that macOS prompts for a password when waking from screensaver or sleep.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-ss-ask-for-password",
+          "name": "Set askForPassword to 1",
+          "command": "defaults write com.apple.screensaver askForPassword -int 1",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "sudo -u $(stat -f \"%Su\" /dev/console) defaults write com.apple.screensaver askForPassword -int 0",
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-ss-password-delay",
+      "name": "Set Password Delay to Immediate",
+      "description": "Sets the grace period before a password is required to 0 seconds (immediate).",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-ss-password-delay-zero",
+          "name": "Set askForPasswordDelay to 0",
+          "command": "defaults write com.apple.screensaver askForPasswordDelay -int 0",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "sudo -u $(stat -f \"%Su\" /dev/console) defaults write com.apple.screensaver askForPasswordDelay -int 300",
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-ss-idle-time",
+      "name": "Set Screensaver Idle Time",
+      "description": "Activates the screensaver after 5 minutes of inactivity.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-ss-idle-time-300",
+          "name": "Set idleTime to 300 seconds",
+          "command": "defaults -currentHost write com.apple.screensaver idleTime -int 300",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "sudo -u $(stat -f \"%Su\" /dev/console) defaults -currentHost write com.apple.screensaver idleTime -int 0",
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

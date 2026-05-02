@@ -1,0 +1,132 @@
+{
+  "slug": "linux-ssh-hardening",
+  "name": "Harden SSH Configuration",
+  "description": "Hardens the OpenSSH server configuration by disabling root login, disabling password authentication to enforce key-based auth, limiting max authentication attempts, disabling empty passwords, and setting an idle session timeout.",
+  "risk_level": "medium",
+  "risk_score": 5,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "hardening",
+    "ssh"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-ssh-disable-root-login",
+      "name": "Disable Root Login",
+      "description": "Sets PermitRootLogin to no in sshd_config to prevent direct root SSH access.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-ssh-set-no-root",
+          "name": "Set PermitRootLogin no",
+          "command": "sed -i 's/^#*PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-ssh-disable-password-auth",
+      "name": "Disable Password Authentication",
+      "description": "Disables password-based SSH login to enforce key-based authentication only.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-ssh-set-no-password",
+          "name": "Set PasswordAuthentication no",
+          "command": "sed -i 's/^#*PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-ssh-disable-empty-passwords",
+      "name": "Disable Empty Passwords",
+      "description": "Prevents login with empty passwords.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-ssh-set-no-empty",
+          "name": "Set PermitEmptyPasswords no",
+          "command": "sed -i 's/^#*PermitEmptyPasswords.*/PermitEmptyPasswords no/' /etc/ssh/sshd_config",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-ssh-limit-auth-tries",
+      "name": "Limit Max Auth Tries",
+      "description": "Limits SSH authentication attempts to 3 before disconnecting.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-ssh-set-max-tries",
+          "name": "Set MaxAuthTries 3",
+          "command": "sed -i 's/^#*MaxAuthTries.*/MaxAuthTries 3/' /etc/ssh/sshd_config",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-ssh-set-idle-timeout",
+      "name": "Set Session Idle Timeout",
+      "description": "Disconnects idle SSH sessions after 300 seconds of inactivity.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-ssh-set-alive-interval",
+          "name": "Set ClientAliveInterval",
+          "command": "sed -i 's/^#*ClientAliveInterval.*/ClientAliveInterval 300/' /etc/ssh/sshd_config && sed -i 's/^#*ClientAliveCountMax.*/ClientAliveCountMax 0/' /etc/ssh/sshd_config",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-ssh-restart-hardening",
+      "name": "Restart SSH Service",
+      "description": "Restarts the SSH service to apply all configuration changes.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-ssh-restart-sshd",
+          "name": "Restart SSHD",
+          "command": "systemctl restart sshd || systemctl restart ssh",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

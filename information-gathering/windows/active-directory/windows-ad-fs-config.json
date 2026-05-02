@@ -1,0 +1,98 @@
+{
+  "slug": "windows-ad-fs-config",
+  "name": "AD Federation Services Configuration",
+  "description": "ADFS farm configuration, relying party trusts, claims providers, and certificates",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 240,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "adfs",
+    "federation"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-adfs-properties",
+      "name": "ADFS Properties",
+      "description": "Get ADFS farm properties",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-adfs-properties",
+          "name": "ADFS properties",
+          "description": "Get ADFS properties",
+          "command": "powershell -Command \"try { Get-AdfsProperties | Select-Object HostName, FederationServiceName, DisplayName, Identifier | Format-List | Out-String -Width 4096 } catch { Write-Output 'ADFS module not available or not configured' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-relying-party-trusts",
+      "name": "Relying Party Trusts",
+      "description": "Enumerate relying party trusts",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-rp-trusts",
+          "name": "Relying party trusts",
+          "description": "Get relying party trusts",
+          "command": "powershell -Command \"try { Get-AdfsRelyingPartyTrust | Select-Object Name, Identifier, Enabled, MonitoringEnabled | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'ADFS not configured' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-adfs-certificates",
+      "name": "ADFS Certificates",
+      "description": "Check ADFS certificates",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-adfs-certs",
+          "name": "ADFS certificates",
+          "description": "Get ADFS certificates",
+          "command": "powershell -Command \"try { Get-AdfsCertificate | Select-Object CertificateType, Thumbprint, NotAfter, IsPrimary | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'ADFS certificates not accessible' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-adfs-endpoints",
+      "name": "ADFS Endpoints",
+      "description": "List ADFS endpoints",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-adfs-endpoints",
+          "name": "ADFS endpoints",
+          "description": "Get ADFS endpoints",
+          "command": "powershell -Command \"try { Get-AdfsEndpoint | Select-Object FullUrl, Protocol, Enabled | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'ADFS endpoints not accessible' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "slug": "macos-ram-info",
+  "name": "macOS RAM Information Collection",
+  "description": "Collect comprehensive RAM and memory information on macOS systems using sysctl, vm_stat, memory_pressure, and system_profiler commands",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "macos",
+    "darwin"
+  ],
+  "target_tags": [
+    "macos",
+    "ram",
+    "memory"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-ram-basic",
+      "name": "RAM Basic Information Collection",
+      "description": "Collect basic RAM size and configuration information",
+      "timeout_seconds": 5,
+      "actions": [
+        {
+          "slug": "macos-ram-total-size",
+          "name": "Total RAM Size",
+          "description": "Get total physical memory size",
+          "command": "echo \"Total RAM (bytes): $(sysctl -n hw.memsize)\" && echo \"Total RAM (MB): $(($(sysctl -n hw.memsize) / 1024 / 1024))\" && echo \"Total RAM (GB): $(($(sysctl -n hw.memsize) / 1024 / 1024 / 1024))\"",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-ram-page",
+          "name": "RAM Page Information",
+          "description": "Get memory page size and page count information",
+          "command": "echo \"Page size (bytes): $(sysctl -n hw.pagesize)\" && echo \"User memory (bytes): $(sysctl -n hw.usermem)\" && echo \"Physical pages: $(sysctl -n hw.physmem)\"",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-ram-vm-stats",
+      "name": "Virtual Memory Statistics Collection",
+      "description": "Collect virtual memory statistics and usage information",
+      "timeout_seconds": 8,
+      "actions": [
+        {
+          "slug": "macos-ram-vm-stat",
+          "name": "Virtual Memory Statistics",
+          "description": "Get detailed virtual memory statistics using vm_stat",
+          "command": "vm_stat",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 3,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-ram-memory-pressure",
+          "name": "Memory Pressure Information",
+          "description": "Get current memory pressure status",
+          "command": "memory_pressure",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 3,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-ram-swap",
+      "name": "Swap and Virtual Memory Configuration",
+      "description": "Collect swap usage and virtual memory configuration",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "macos-ram-swap-usage",
+          "name": "Swap Usage Information",
+          "description": "Get swap usage statistics",
+          "command": "echo \"Swap usage: $(sysctl -n vm.swapusage 2>/dev/null || echo 'not available')\"",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-ram-vm-kernel",
+          "name": "Virtual Memory Kernel Information",
+          "description": "Get kernel virtual memory configuration",
+          "command": "echo \"VM kernel configuration:\" && sysctl vm.* | grep -E '(vm.page|vm.swap|vm.memory|vm.kern)' | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-ram-hardware",
+      "name": "RAM Hardware Information Collection",
+      "description": "Collect physical RAM module and hardware information",
+      "timeout_seconds": 15,
+      "actions": [
+        {
+          "slug": "macos-ram-memory-modules",
+          "name": "Memory Modules Information",
+          "description": "Get detailed memory module information using system_profiler",
+          "command": "system_profiler SPMemoryDataType",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-ram-memory-hardware-overview",
+          "name": "Memory Hardware Overview",
+          "description": "Get memory information from hardware overview",
+          "command": "system_profiler SPHardwareDataType | grep -i memory",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-ram-usage",
+      "name": "Current RAM Usage Collection",
+      "description": "Collect current RAM usage and process memory information",
+      "timeout_seconds": 8,
+      "actions": [
+        {
+          "slug": "macos-ram-memory-usage-top",
+          "name": "Memory Usage from Top",
+          "description": "Get current memory usage using top command",
+          "command": "top -l 1 | head -n 15 | grep -E '(PhysMem|VM|Processes)'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-ram-complete",
+      "name": "Complete RAM Information Collection",
+      "description": "Collect complete RAM and memory system information",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "macos-ram-complete-memory-sysctl",
+          "name": "Complete Memory sysctl Information",
+          "description": "Get all memory-related sysctl information",
+          "command": "sysctl -a | grep -E '(hw.mem|hw.page|vm\\.)'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-ram-memory-zones",
+          "name": "Memory Zones Information",
+          "description": "Get memory zone information if available",
+          "command": "echo \"Memory zones and allocation info:\" && sysctl -a | grep -E '(zone|alloc)' | head -10 2>/dev/null || echo 'Memory zone info not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-ram-show-completion-summary",
+      "name": "Display Collection Summary",
+      "description": "Show summary of collected macOS RAM information",
+      "timeout_seconds": 3,
+      "actions": [
+        {
+          "slug": "macos-ram-result-summary-macos",
+          "name": "Display macOS RAM Collection Summary",
+          "description": "Show summary of collected macOS RAM information",
+          "command": "echo '=== macOS RAM INFORMATION COLLECTION COMPLETE ===' && echo '' && echo 'Summary:' && echo \"Comprehensive macOS RAM information collected using sysctl, vm_stat, memory_pressure, system_profiler, and top\" && echo \"- Total RAM Size: sysctl -n hw.memsize (bytes/MB/GB)\" && echo \"- Page Information: sysctl -n hw.pagesize, hw.usermem, hw.physmem\" && echo \"- Virtual Memory Stats: vm_stat (pages free/active/inactive/wired)\" && echo \"- Memory Pressure: memory_pressure (normal/warn/urgent/critical)\" && echo \"- Swap Usage: sysctl -n vm.swapusage\" && echo \"- VM Kernel Config: sysctl vm.* (page/swap/memory/kern settings)\" && echo \"- Memory Modules: system_profiler SPMemoryDataType\" && echo \"- Hardware Overview: system_profiler SPHardwareDataType | grep memory\" && echo \"- Current Usage: top -l 1 (PhysMem/VM usage)\" && echo \"- Complete sysctl: sysctl -a | grep (hw.mem|hw.page|vm.)\" && echo \"- Memory Zones: sysctl zone/alloc information\" && echo '' && echo '=== macOS RAM COLLECTION COMPLETE ==='",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

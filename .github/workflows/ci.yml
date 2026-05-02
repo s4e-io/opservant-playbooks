@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate Playbooks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON
+        run: |
+          find . -name "*.json" -not -path "*/.git/*" -not -name "*.release-please-manifest.json" -not -name "release-please-config.json" | while read f; do
+            python3 -c "import json; json.load(open('$f'))" || { echo "Invalid JSON: $f"; exit 1; }
+          done
+          echo "All JSON files valid."
+
+      - name: Check required fields
+        run: |
+          python3 << 'EOF'
+          import json, glob, sys
+
+          SKIP = {'release-please-config.json', '.release-please-manifest.json'}
+          VALID_OS = {'linux', 'macos', 'darwin', 'windows', 'cross-platform'}
+          VALID_RISK = {'low', 'medium', 'high', 'critical'}
+          errors = []
+
+          def check_action(a, path, f):
+              for field in ('slug', 'name', 'command'):
+                  if not a.get(field):
+                      errors.append(f"{f}: {path}.{field} is required")
+              for os_val in a.get('supported_os', []):
+                  if os_val not in VALID_OS:
+                      errors.append(f"{f}: {path}.supported_os invalid value '{os_val}'")
+
+          def check_task(t, path, f):
+              for field in ('slug', 'name'):
+                  if not t.get(field):
+                      errors.append(f"{f}: {path}.{field} is required")
+              actions = t.get('actions', [])
+              if not actions:
+                  errors.append(f"{f}: {path}.actions must have at least one action")
+              for i, a in enumerate(actions):
+                  aslug = a.get('slug') or str(i)
+                  check_action(a, f"{path}.action[{aslug}]", f)
+
+          for f in sorted(glob.glob('**/*.json', recursive=True)):
+              if '.git' in f: continue
+              if f.split('/')[-1] in SKIP: continue
+              d = json.load(open(f))
+
+              # Playbook-level required (Spark validator: error)
+              for field in ('slug', 'name', 'tasks'):
+                  if not d.get(field):
+                      errors.append(f"{f}: {field} is required")
+
+              # Playbook-level optional but validated when present
+              if d.get('risk_level') and d['risk_level'] not in VALID_RISK:
+                  errors.append(f"{f}: invalid risk_level='{d['risk_level']}'")
+              rs = d.get('risk_score')
+              if rs is not None and not (1 <= rs <= 10):
+                  errors.append(f"{f}: risk_score={rs} out of range (1-10)")
+              for os_val in d.get('supported_os', []):
+                  if os_val not in VALID_OS:
+                      errors.append(f"{f}: invalid supported_os='{os_val}'")
+
+              # Slug must match filename
+              expected_slug = f.split('/')[-1].replace('.json', '')
+              if d.get('slug') and d['slug'] != expected_slug:
+                  errors.append(f"{f}: slug mismatch (got '{d['slug']}', expected '{expected_slug}')")
+
+              # Task + action level required (Spark validator: error)
+              for i, t in enumerate(d.get('tasks', [])):
+                  tslug = t.get('slug') or str(i)
+                  check_task(t, f"task[{tslug}]", f)
+
+          if errors:
+              for e in errors: print(e)
+              sys.exit(1)
+          else:
+              print("All playbooks valid.")
+          EOF

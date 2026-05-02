@@ -1,0 +1,61 @@
+{
+  "slug": "macos-gatekeeper-enable",
+  "name": "Enable Gatekeeper (macOS)",
+  "description": "Enables Gatekeeper to enforce app signing and notarization checks, ensuring only Apple-approved or developer-signed applications can run.",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "darwin",
+    "macos"
+  ],
+  "target_tags": [
+    "macos",
+    "darwin",
+    "hardening"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-gk-enable",
+      "name": "Enable Gatekeeper",
+      "description": "Turns on Gatekeeper via spctl to enforce app notarization and signing checks.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-gk-master-enable",
+          "name": "Enable Gatekeeper via spctl",
+          "command": "spctl --master-enable",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "spctl --master-disable",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-gk-assess-policy",
+      "name": "Set Gatekeeper to App Store and Identified Developers",
+      "description": "Configures Gatekeeper to allow apps from the App Store and identified developers only.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-gk-set-policy",
+          "name": "Set assess policy to developer-id",
+          "command": "defaults write /Library/Preferences/com.apple.security GKAutoRearm -bool true",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "defaults write /Library/Preferences/com.apple.security GKAutoRearm -bool false",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

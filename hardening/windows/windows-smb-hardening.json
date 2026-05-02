@@ -1,0 +1,133 @@
+{
+  "slug": "windows-smb-hardening",
+  "name": "SMB Protocol Hardening",
+  "description": "Hardens the SMB protocol by disabling the legacy and vulnerable SMBv1 protocol, enabling SMB signing to prevent man-in-the-middle attacks, and disabling null session access to shared resources.",
+  "risk_level": "medium",
+  "risk_score": 5,
+  "timeout_seconds": 90,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "smb"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-smb-disable-v1",
+      "name": "Disable SMBv1 Protocol",
+      "description": "Disables the legacy SMBv1 protocol which is vulnerable to EternalBlue and WannaCry exploits.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-smb-disable-v1-server",
+          "name": "Disable SMBv1 Server",
+          "command": "powershell -Command \"Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "rollback_command": "powershell -Command \"Set-SmbServerConfiguration -EnableSMB1Protocol $true -Force\"",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-smb-disable-v1-client",
+          "name": "Disable SMBv1 Client",
+          "command": "powershell -Command \"Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "rollback_command": "powershell -Command \"Enable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart\"",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-smb-signing",
+      "name": "Enable SMB Signing",
+      "description": "Enables SMB signing to prevent man-in-the-middle and relay attacks on SMB connections.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-smb-require-signing",
+          "name": "Require SMB Signing",
+          "command": "powershell -Command \"Set-SmbServerConfiguration -RequireSecuritySignature $true -Force\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "rollback_command": "powershell -Command \"Set-SmbServerConfiguration -RequireSecuritySignature $false -Force\"",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-smb-enable-signing",
+          "name": "Enable SMB Signing",
+          "command": "powershell -Command \"Set-SmbServerConfiguration -EnableSecuritySignature $true -Force\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "rollback_command": "powershell -Command \"Set-SmbServerConfiguration -EnableSecuritySignature $false -Force\"",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-smb-null-sessions",
+      "name": "Disable Null Sessions",
+      "description": "Disables anonymous/null session access to SMB shares and named pipes.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-smb-restrict-null",
+          "name": "Restrict Anonymous Access",
+          "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\" /v RestrictAnonymous /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 10,
+          "rollback_command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\" /v RestrictAnonymous /t REG_DWORD /d 0 /f",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-smb-restrict-null-sam",
+          "name": "Restrict Anonymous SAM Enumeration",
+          "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\" /v RestrictAnonymousSAM /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 10,
+          "rollback_command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\" /v RestrictAnonymousSAM /t REG_DWORD /d 0 /f",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-smb-verify",
+      "name": "Verify SMB Configuration",
+      "description": "Displays current SMB configuration to verify hardening settings.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-smb-verify-config",
+          "name": "Show SMB Server Configuration",
+          "command": "powershell -Command \"Get-SmbServerConfiguration | Select-Object EnableSMB1Protocol, EnableSecuritySignature, RequireSecuritySignature | Format-List\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

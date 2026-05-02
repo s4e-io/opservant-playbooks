@@ -1,0 +1,1459 @@
+{
+  "slug": "macos-network-info",
+  "name": "macOS Network Information Collection",
+  "description": "Enhanced comprehensive macOS network information collection playbook that gathers detailed information about network interfaces, IP configuration, DHCP leases, DNS settings, routing tables, active connections, Wi-Fi details, proxy configuration, VPN status, firewall settings, network hardware, network statistics, MTU settings, multicast groups, IPv6 details, NTP configuration, power management, and network configuration files. This playbook collects all available network-related information from a macOS system for monitoring, auditing, and troubleshooting purposes.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 240,
+  "supported_os": [
+    "macos",
+    "darwin"
+  ],
+  "target_tags": [
+    "macos",
+    "darwin",
+    "network"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-network-interfaces-basic-information",
+      "name": "Network Interfaces Basic Information",
+      "description": "Collect basic network interface information including all interfaces, their status, IP addresses, and MAC addresses",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-all-interfaces-configuration",
+          "name": "All Network Interfaces Configuration",
+          "description": "Get configuration for all network interfaces including inactive ones",
+          "command": "ifconfig -a",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-loopback-interface-lo0",
+          "name": "Loopback Interface (lo0)",
+          "description": "Get loopback interface configuration",
+          "command": "ifconfig lo0 2>/dev/null || echo 'loopback interface not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-primary-ethernet-interface",
+          "name": "Primary Ethernet Interface (en0)",
+          "description": "Get primary Ethernet interface configuration",
+          "command": "ifconfig en0 2>/dev/null || echo 'en0 interface not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-secondary-ethernet-interface",
+          "name": "Secondary Ethernet Interface (en1)",
+          "description": "Get secondary Ethernet interface configuration (typically Wi-Fi)",
+          "command": "ifconfig en1 2>/dev/null || echo 'en1 interface not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-brief-interface-list",
+          "name": "Brief Interface List",
+          "description": "Get a brief list of all network interfaces",
+          "command": "networksetup -listallhardwareports",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-advanced-interface-configuration",
+      "name": "Advanced Interface Configuration",
+      "description": "Collect MTU settings, media capabilities, and advanced interface options",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-wi-fi-mtu-setting",
+          "name": "Wi-Fi MTU Setting",
+          "description": "Get MTU (Maximum Transmission Unit) setting for Wi-Fi service",
+          "command": "networksetup -getMTU Wi-Fi 2>/dev/null || echo 'Wi-Fi MTU not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-ethernet-mtu-setting",
+          "name": "Ethernet MTU Setting",
+          "description": "Get MTU setting for Ethernet service",
+          "command": "networksetup -getMTU Ethernet 2>/dev/null || echo 'Ethernet MTU not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-interface-media-options",
+          "name": "Interface Media Options (en0)",
+          "description": "Get media options and capabilities for en0 interface",
+          "command": "ifconfig -m en0 2>/dev/null || echo 'en0 media options not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-interface-media-options-1",
+          "name": "Interface Media Options (en1)",
+          "description": "Get media options and capabilities for en1 interface",
+          "command": "ifconfig -m en1 2>/dev/null || echo 'en1 media options not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-ipv6-addresses-with",
+          "name": "IPv6 Addresses with Link-Local Scope",
+          "description": "Get IPv6 addresses showing link-local scope information",
+          "command": "ifconfig -L 2>/dev/null || echo 'IPv6 link-local scope information not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-active-up-interfaces",
+          "name": "Active (UP) Interfaces Only",
+          "description": "Get list of only active/up network interfaces",
+          "command": "ifconfig -u 2>/dev/null || echo 'active interfaces list not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-services-configuration",
+      "name": "Network Services Configuration",
+      "description": "Collect network service configuration including service list and per-service settings",
+      "timeout_seconds": 45,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-all-services-list",
+          "name": "All Network Services List",
+          "description": "Get list of all network services (active and inactive)",
+          "command": "networksetup -listallnetworkservices",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-wi-fi-service",
+          "name": "Wi-Fi Service Configuration",
+          "description": "Get Wi-Fi service network configuration including IP, DNS, and router",
+          "command": "networksetup -getinfo Wi-Fi 2>/dev/null || echo 'Wi-Fi service not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-ethernet-service-configuration",
+          "name": "Ethernet Service Configuration",
+          "description": "Get Ethernet service network configuration including IP, DNS, and router",
+          "command": "networksetup -getinfo Ethernet 2>/dev/null || echo 'Ethernet service not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-wi-fi-dns-servers",
+          "name": "Wi-Fi DNS Servers",
+          "description": "Get DNS servers configured for Wi-Fi service",
+          "command": "networksetup -getdnsservers Wi-Fi 2>/dev/null || echo 'Wi-Fi DNS servers not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-ethernet-dns-servers",
+          "name": "Ethernet DNS Servers",
+          "description": "Get DNS servers configured for Ethernet service",
+          "command": "networksetup -getdnsservers Ethernet 2>/dev/null || echo 'Ethernet DNS servers not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-wi-fi-dns",
+          "name": "Wi-Fi DNS Search Domains",
+          "description": "Get DNS search domains for Wi-Fi service",
+          "command": "networksetup -getsearchdomains Wi-Fi 2>/dev/null || echo 'Wi-Fi search domains not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-ethernet-dns-search",
+          "name": "Ethernet DNS Search Domains",
+          "description": "Get DNS search domains for Ethernet service",
+          "command": "networksetup -getsearchdomains Ethernet 2>/dev/null || echo 'Ethernet search domains not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-dhcp-and-ip",
+      "name": "DHCP and IP Configuration",
+      "description": "Collect DHCP lease information and detailed IP configuration options",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-dhcp-lease-information",
+          "name": "DHCP Lease Information (en0)",
+          "description": "Get DHCP lease details including lease time, server ID, and renewal time",
+          "command": "ipconfig getpacket en0 2>/dev/null || echo 'DHCP lease information not available for en0'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-ip-configuration-summary",
+          "name": "IP Configuration Summary (en0)",
+          "description": "Get network configuration summary for en0",
+          "command": "ipconfig getsummary en0 2>/dev/null || echo 'IP configuration summary not available for en0'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-dhcp-domain-name",
+          "name": "DHCP Domain Name Option",
+          "description": "Get DHCP domain_name option for en0",
+          "command": "ipconfig getoption en0 domain_name 2>/dev/null || echo 'DHCP domain_name option not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-dhcp-router-option",
+          "name": "DHCP Router Option",
+          "description": "Get DHCP router option for en0",
+          "command": "ipconfig getoption en0 router 2>/dev/null || echo 'DHCP router option not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-locations-and-service",
+      "name": "Network Locations and Service Order",
+      "description": "Collect network location information and service priority order",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-current-location",
+          "name": "Current Network Location",
+          "description": "Get currently active network location",
+          "command": "networksetup -getcurrentlocation 2>/dev/null || echo 'current location not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-all-locations",
+          "name": "All Network Locations",
+          "description": "Get list of all configured network locations",
+          "command": "networksetup -listlocations 2>/dev/null || echo 'network locations not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-service-priority-order",
+          "name": "Network Service Priority Order",
+          "description": "Get priority order of network services",
+          "command": "networksetup -listnetworkserviceorder 2>/dev/null || echo 'network service order not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-dns-configuration",
+      "name": "DNS Configuration",
+      "description": "Collect comprehensive DNS configuration using scutil and other tools",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-system-dns-configuration",
+          "name": "System DNS Configuration",
+          "description": "Get complete system DNS configuration including all resolvers",
+          "command": "scutil --dns",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-system-information",
+          "name": "System Network Information",
+          "description": "Get system network information including active interfaces and primary service",
+          "command": "scutil --nwi",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-configuration-files",
+      "name": "Network Configuration Files",
+      "description": "Collect content from network configuration files like /etc/hosts and /etc/resolv.conf",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-etchosts-file",
+          "name": "/etc/hosts File",
+          "description": "Get local hostname to IP address mappings from /etc/hosts",
+          "command": "cat /etc/hosts 2>/dev/null || echo '/etc/hosts file not accessible'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-etcresolvconf-file",
+          "name": "/etc/resolv.conf File",
+          "description": "Get resolver configuration (note: may be empty or unused on modern macOS)",
+          "command": "cat /etc/resolv.conf 2>/dev/null || echo 'resolv.conf not used on modern macOS'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-etc-s-file",
+          "name": "/etc/networks File",
+          "description": "Get network name database (may not be present on all systems)",
+          "command": "cat /etc/networks 2>/dev/null || echo 'networks file not present'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-routing-information",
+      "name": "Routing Information",
+      "description": "Collect routing tables, default gateway, and route metrics",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-complete-routing-table",
+          "name": "Complete Routing Table",
+          "description": "Get complete routing table for IPv4 and IPv6 (numeric format)",
+          "command": "netstat -rn",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-default-gateway-information",
+          "name": "Default Gateway Information",
+          "description": "Get default gateway route information",
+          "command": "route -n get default 2>/dev/null || echo 'default gateway not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-ipv6-specific-information",
+      "name": "IPv6 Specific Information",
+      "description": "Collect detailed IPv6-only routing and connectivity information",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-ipv6-only-routing",
+          "name": "IPv6-Only Routing Table",
+          "description": "Get routing table for IPv6 addresses only",
+          "command": "netstat -rn -f inet6 2>/dev/null || echo 'IPv6 routing table not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-ipv6-loopback-connectivity",
+          "name": "IPv6 Loopback Connectivity Test",
+          "description": "Test IPv6 connectivity using loopback address",
+          "command": "ping6 -c 2 -W 3000 ::1 2>/dev/null || echo 'IPv6 ping not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-arp-and-neighbor",
+      "name": "ARP and Neighbor Discovery Cache",
+      "description": "Collect ARP cache for IPv4 and neighbor discovery cache for IPv6",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-arp-cache-ipv4",
+          "name": "ARP Cache (IPv4)",
+          "description": "Get ARP cache showing IP to MAC address mappings for IPv4",
+          "command": "arp -an",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-neighbor-discovery-cache",
+          "name": "Neighbor Discovery Cache (IPv6)",
+          "description": "Get neighbor discovery cache showing IPv6 neighbor mappings",
+          "command": "ndp -an 2>/dev/null || echo 'neighbor discovery cache not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-interface-statistics",
+      "name": "Network Interface Statistics",
+      "description": "Collect network interface statistics including packet counts, errors, and collisions",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-interface-packet-statistics",
+          "name": "Interface Packet Statistics",
+          "description": "Get interface statistics including packets, bytes, errors, and collisions",
+          "command": "netstat -i",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-protocol-statistics",
+          "name": "Protocol Statistics",
+          "description": "Get detailed protocol statistics for TCP, UDP, ICMP, IP, and other protocols",
+          "command": "netstat -s",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-multicast-and-advanced",
+      "name": "Multicast and Advanced Network Statistics",
+      "description": "Collect multicast group memberships, multicast statistics, and network memory usage",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-multicast-memberships",
+          "name": "Multicast Group Memberships",
+          "description": "Get multicast group memberships for all interfaces (IPv4 and IPv6)",
+          "command": "netstat -g 2>/dev/null || echo 'multicast group information not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-multicast-statistics",
+          "name": "Multicast Statistics",
+          "description": "Get detailed multicast protocol statistics",
+          "command": "netstat -gs 2>/dev/null || echo 'multicast statistics not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-memory-statistics-mbuf",
+          "name": "Network Memory Statistics (mbuf)",
+          "description": "Get network memory buffer (mbuf) statistics and usage",
+          "command": "netstat -m 2>/dev/null || echo 'network memory statistics not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-listen-queue-statistics",
+          "name": "Listen Queue Statistics",
+          "description": "Get listen queue statistics with backlog information",
+          "command": "netstat -aL 2>/dev/null || echo 'listen queue statistics not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-active-connections",
+      "name": "Active Network Connections",
+      "description": "Collect all active network connections including listening ports and established connections",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-all-connections",
+          "name": "All Network Connections",
+          "description": "Get all active network connections (TCP and UDP)",
+          "command": "netstat -an",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-tcp-connections-verbose",
+          "name": "TCP Connections Verbose",
+          "description": "Get verbose TCP connection information including process IDs and states",
+          "command": "netstat -anv -p tcp",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-udp-connections-verbose",
+          "name": "UDP Connections Verbose",
+          "description": "Get verbose UDP connection information",
+          "command": "netstat -anv -p udp",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-connections-by",
+          "name": "Network Connections by Process",
+          "description": "Get network connections with associated process information (non-privileged)",
+          "command": "lsof -i -n -P 2>/dev/null || echo 'lsof network connections not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-socket-and-connection",
+      "name": "Socket and Connection Details",
+      "description": "Collect detailed per-protocol socket statistics and connection summaries",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-active-connection-count",
+          "name": "Active Connection Count Summary",
+          "description": "Get count of active LISTEN and ESTABLISHED connections",
+          "command": "echo \"LISTEN connections: $(netstat -anv 2>/dev/null | grep -c LISTEN)\" && echo \"ESTABLISHED connections: $(netstat -anv 2>/dev/null | grep -c ESTABLISHED)\" && echo \"Total active connections: $(netstat -anv 2>/dev/null | grep -E '(LISTEN|ESTABLISHED)' | wc -l)\" 2>/dev/null || echo 'connection count not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-wi-fi-information",
+      "name": "Wi-Fi Information",
+      "description": "Collect detailed Wi-Fi information including connection status, signal strength, and available networks",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-current-wi-fi",
+          "name": "Current Wi-Fi Connection Info",
+          "description": "Get detailed information about current Wi-Fi connection using airport tool",
+          "command": "/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport -I 2>/dev/null || echo 'airport tool not available or no Wi-Fi connection'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-preferred-wi-fi-s",
+          "name": "Preferred Wi-Fi Networks",
+          "description": "Get list of preferred Wi-Fi networks (en0)",
+          "command": "networksetup -listpreferredwirelessnetworks en0 2>/dev/null || networksetup -listpreferredwirelessnetworks en1 2>/dev/null || echo 'preferred wireless networks not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-power-management",
+      "name": "Network Power Management",
+      "description": "Collect network power management settings including Wake-on-LAN and Wi-Fi power status",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-wi-fi-power",
+          "name": "Wi-Fi Power Status (en0)",
+          "description": "Get Wi-Fi power on/off status for en0 interface",
+          "command": "networksetup -getairportpower en0 2>/dev/null || echo 'Wi-Fi power status for en0 not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-wake-on-lan",
+          "name": "Wake-on-LAN Settings (pmset)",
+          "description": "Get Wake-on-LAN and network wake settings from power management",
+          "command": "pmset -g 2>/dev/null | grep -E '(womp|networkoversleep)' || echo 'Wake-on-LAN settings not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-network-wake-on-access",
+          "name": "Wake on Network Access",
+          "description": "Get system wake on network access setting",
+          "command": "systemsetup -getwakeonnetworkaccess 2>/dev/null || echo 'wake on network access setting not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-proxy-configuration",
+      "name": "Proxy Configuration",
+      "description": "Collect system-wide and per-service proxy configuration including HTTP, HTTPS, and SOCKS proxies",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-system-proxy-configuration",
+          "name": "System Proxy Configuration",
+          "description": "Get complete system proxy configuration",
+          "command": "scutil --proxy",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-wi-fi-web-proxy-http",
+          "name": "Wi-Fi Web Proxy (HTTP)",
+          "description": "Get HTTP web proxy settings for Wi-Fi service",
+          "command": "networksetup -getwebproxy Wi-Fi 2>/dev/null || echo 'Wi-Fi web proxy not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-wi-fi-secure",
+          "name": "Wi-Fi Secure Web Proxy (HTTPS)",
+          "description": "Get HTTPS secure web proxy settings for Wi-Fi service",
+          "command": "networksetup -getsecurewebproxy Wi-Fi 2>/dev/null || echo 'Wi-Fi secure web proxy not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-ethernet-web-proxy",
+          "name": "Ethernet Web Proxy (HTTP)",
+          "description": "Get HTTP web proxy settings for Ethernet service",
+          "command": "networksetup -getwebproxy Ethernet 2>/dev/null || echo 'Ethernet web proxy not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-ethernet-secure-web",
+          "name": "Ethernet Secure Web Proxy (HTTPS)",
+          "description": "Get HTTPS secure web proxy settings for Ethernet service",
+          "command": "networksetup -getsecurewebproxy Ethernet 2>/dev/null || echo 'Ethernet secure web proxy not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-wi-fi-proxy",
+          "name": "Wi-Fi Proxy Bypass Domains",
+          "description": "Get proxy bypass domain list for Wi-Fi service",
+          "command": "networksetup -getproxybypassdomains Wi-Fi 2>/dev/null || echo 'Wi-Fi proxy bypass domains not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-ethernet-proxy-bypass",
+          "name": "Ethernet Proxy Bypass Domains",
+          "description": "Get proxy bypass domain list for Ethernet service",
+          "command": "networksetup -getproxybypassdomains Ethernet 2>/dev/null || echo 'Ethernet proxy bypass domains not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-vpn-configuration-and",
+      "name": "VPN Configuration and Status",
+      "description": "Collect VPN configuration, connection status, and tunnel interfaces",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-vpn-configuration-list",
+          "name": "VPN Configuration List",
+          "description": "Get list of all configured VPN connections",
+          "command": "scutil --nc list 2>/dev/null || echo 'VPN configuration list not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-vpn-tunnel-interface",
+          "name": "VPN Tunnel Interface utun0",
+          "description": "Get VPN tunnel interface utun0 configuration if present",
+          "command": "ifconfig utun0 2>/dev/null || echo 'utun0 interface not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-firewall-status-and",
+      "name": "Firewall Status and Configuration",
+      "description": "Collect firewall status including application firewall and packet filter (when available)",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-application-firewall-global",
+          "name": "Application Firewall Global State",
+          "description": "Get macOS application firewall global state",
+          "command": "/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate 2>/dev/null || echo 'application firewall status not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-network-application-firewall-applications",
+          "name": "Application Firewall Applications",
+          "description": "Get list of applications with firewall rules",
+          "command": "/usr/libexec/ApplicationFirewall/socketfilterfw --listapps 2>/dev/null || echo 'application firewall apps list not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-network-application-firewall-stealth",
+          "name": "Application Firewall Stealth Mode",
+          "description": "Get stealth mode status for application firewall",
+          "command": "/usr/libexec/ApplicationFirewall/socketfilterfw --getstealthmode 2>/dev/null || echo 'stealth mode status not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-network-packet-filter-status",
+          "name": "Packet Filter Status",
+          "description": "Get packet filter (pf) status and basic information (may require admin)",
+          "command": "pfctl -s info 2>/dev/null || echo 'packet filter information not available (may require admin privileges)'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-hardware-information",
+      "name": "Network Hardware Information",
+      "description": "Collect comprehensive network hardware information including Ethernet adapters, Wi-Fi cards, and Thunderbolt",
+      "timeout_seconds": 45,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-hardware-system-profiler",
+          "name": "Network Hardware System Profiler",
+          "description": "Get detailed network hardware information using system_profiler",
+          "command": "system_profiler SPNetworkDataType",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-wi-fi-hardware",
+          "name": "Wi-Fi Hardware System Profiler",
+          "description": "Get detailed Wi-Fi hardware information and capabilities using system_profiler",
+          "command": "system_profiler SPAirPortDataType 2>/dev/null || echo 'Wi-Fi hardware information not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-hostname-and-computer",
+      "name": "Hostname and Computer Name",
+      "description": "Collect hostname, computer name, and local hostname information",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-computer-name",
+          "name": "Computer Name",
+          "description": "Get computer name as shown in System Preferences",
+          "command": "scutil --get ComputerName 2>/dev/null || echo 'computer name not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-local-hostname",
+          "name": "Local Hostname",
+          "description": "Get local hostname (Bonjour name)",
+          "command": "scutil --get LocalHostName 2>/dev/null || echo 'local hostname not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-full-hostname",
+          "name": "Full Hostname",
+          "description": "Get full hostname if configured",
+          "command": "scutil --get HostName 2>/dev/null || echo 'full hostname not set'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-current-system-hostname",
+          "name": "Current System Hostname",
+          "description": "Get current system hostname using hostname command",
+          "command": "hostname",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-ntp-and-time",
+      "name": "NTP and Time Synchronization",
+      "description": "Collect NTP (Network Time Protocol) configuration and time synchronization status",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-ntp-enabled-status",
+          "name": "NTP Enabled Status",
+          "description": "Get whether network time synchronization is enabled",
+          "command": "systemsetup -getusingnetworktime 2>/dev/null || echo 'NTP status not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-network-ntp-server-configuration",
+          "name": "NTP Server Configuration",
+          "description": "Get configured NTP server address",
+          "command": "systemsetup -getnetworktimeserver 2>/dev/null || echo 'NTP server configuration not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-network-ntp-time-query-test",
+          "name": "NTP Time Query Test",
+          "description": "Perform quick NTP time query to public NTP server",
+          "command": "sntp -q pool.ntp.org 2>/dev/null || echo 'NTP query not available (sntp may not be installed)'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-quality-and-performance",
+      "name": "Network Activity",
+      "description": "Collect real-time network activity snapshot",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-activity-snapshot",
+          "name": "Network Activity Snapshot",
+          "description": "Get real-time network activity snapshot using nettop",
+          "command": "nettop -P -L 1 2>/dev/null || echo 'nettop not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-special-interfaces",
+      "name": "Special Network Interfaces",
+      "description": "Collect information about special network interfaces like AWDL, bridge, and gif",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-apple-wireless-direct",
+          "name": "Apple Wireless Direct Link (AWDL)",
+          "description": "Get AWDL interface information (used for AirDrop, AirPlay, etc.)",
+          "command": "ifconfig awdl0 2>/dev/null || echo 'awdl0 interface not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-bridge-interface",
+          "name": "Bridge Interface",
+          "description": "Get bridge interface information if present",
+          "command": "ifconfig bridge0 2>/dev/null || echo 'bridge0 interface not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-generic-tunnel-interface",
+          "name": "Generic Tunnel Interface (gif0)",
+          "description": "Get gif tunnel interface information if present",
+          "command": "ifconfig gif0 2>/dev/null || echo 'gif0 interface not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-6to4-tunnel-interface",
+          "name": "6to4 Tunnel Interface (stf0)",
+          "description": "Get stf0 6to4 tunnel interface information if present",
+          "command": "ifconfig stf0 2>/dev/null || echo 'stf0 interface not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-advanced-interface-details",
+      "name": "Advanced Interface Details",
+      "description": "Collect advanced interface information including link aggregation, USB tethering, and verbose details",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-link-aggregation-bond0",
+          "name": "Link Aggregation (bond0)",
+          "description": "Get link aggregation/bonding interface information",
+          "command": "ifconfig bond0 2>/dev/null || echo 'bond0 interface not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-usb-tethering-interfaces",
+          "name": "USB Tethering Interfaces",
+          "description": "Check for USB tethering interfaces (en2-en9)",
+          "command": "ifconfig 2>/dev/null | grep -A 10 'en[2-9]:' || echo 'no USB tethering interfaces found'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-verbose-interface-details",
+          "name": "Verbose Interface Details (en0)",
+          "description": "Get verbose detailed information for en0 interface",
+          "command": "ifconfig -v en0 2>/dev/null || echo 'verbose en0 details not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-kernel-pa-eters",
+      "name": "Kernel Network Parameters",
+      "description": "Collect kernel-level network parameters including TCP, UDP, IP, and IPv6 settings",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-tcp-kernel-pa-eters",
+          "name": "TCP Kernel Parameters",
+          "description": "Get all TCP-related kernel parameters",
+          "command": "sysctl net.inet.tcp 2>/dev/null || echo 'TCP parameters not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-udp-kernel-pa-eters",
+          "name": "UDP Kernel Parameters",
+          "description": "Get all UDP-related kernel parameters",
+          "command": "sysctl net.inet.udp 2>/dev/null || echo 'UDP parameters not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-ip-kernel-pa-eters",
+          "name": "IP Kernel Parameters",
+          "description": "Get all IP-related kernel parameters",
+          "command": "sysctl net.inet.ip 2>/dev/null || echo 'IP parameters not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-ipv6-kernel-pa-eters",
+          "name": "IPv6 Kernel Parameters",
+          "description": "Get all IPv6-related kernel parameters",
+          "command": "sysctl net.inet6 2>/dev/null || echo 'IPv6 parameters not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-firewall-advanced-settings",
+      "name": "Firewall Advanced Settings",
+      "description": "Collect advanced firewall settings including logging mode and signed app policy",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-firewall-logging-mode",
+          "name": "Firewall Logging Mode",
+          "description": "Get firewall logging mode status",
+          "command": "/usr/libexec/ApplicationFirewall/socketfilterfw --getloggingmode 2>/dev/null || echo 'firewall logging mode not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-network-firewall-allow-signed",
+          "name": "Firewall Allow Signed Apps Policy",
+          "description": "Get policy for automatically allowing signed applications",
+          "command": "/usr/libexec/ApplicationFirewall/socketfilterfw --getallowsigned 2>/dev/null || echo 'firewall allow signed policy not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-network-firewall-block-all",
+          "name": "Firewall Block All Incoming",
+          "description": "Get status of block all incoming connections setting",
+          "command": "/usr/libexec/ApplicationFirewall/socketfilterfw --getblockall 2>/dev/null || echo 'firewall block all status not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-network-socket-connection-analysis",
+      "name": "Socket Connection Analysis",
+      "description": "Analyze socket connections by process and generate detailed statistics",
+      "timeout_seconds": 30,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-network-socket-breakdown-by",
+          "name": "Socket Breakdown by Process",
+          "description": "Get per-process socket connection breakdown",
+          "command": "lsof -i -n -P 2>/dev/null | awk 'NR>1 {print $1}' | sort | uniq -c | sort -rn 2>/dev/null || echo 'socket breakdown not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-tcp-socket-state",
+          "name": "TCP Socket State Distribution",
+          "description": "Get distribution of TCP socket states",
+          "command": "netstat -an -p tcp 2>/dev/null | awk 'NR>2 {print $6}' | sort | uniq -c | sort -rn 2>/dev/null || echo 'TCP state distribution not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-network-top-10-es",
+          "name": "Top 10 Processes by Socket Count",
+          "description": "List top 10 processes with most network sockets",
+          "command": "lsof -i -n -P 2>/dev/null | awk 'NR>1 {print $1}' | sort | uniq -c | sort -rn | head -10 2>/dev/null || echo 'top processes not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

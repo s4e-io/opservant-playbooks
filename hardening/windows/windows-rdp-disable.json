@@ -1,0 +1,50 @@
+{
+  "slug": "windows-rdp-disable",
+  "name": "Disable Remote Desktop",
+  "description": "Disables Remote Desktop Protocol (RDP) on Windows desktop machines. Most desktop workstations do not need RDP enabled, and leaving it active increases the attack surface for brute-force and credential theft attacks.",
+  "risk_level": "medium",
+  "risk_score": 4,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "rdp"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-rdp-disable",
+      "name": "Disable RDP via Registry",
+      "description": "Disables RDP by setting the fDenyTSConnections registry key and stopping the TermService.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-rdp-disable-registry",
+          "name": "Set fDenyTSConnections to 1",
+          "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\" /v fDenyTSConnections /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "rollback_command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\" /v fDenyTSConnections /t REG_DWORD /d 0 /f",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-rdp-disable-firewall",
+          "name": "Disable RDP Firewall Rule",
+          "command": "netsh advfirewall firewall set rule group=\"Remote Desktop\" new enable=No",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "rollback_command": "netsh advfirewall firewall set rule group=\"Remote Desktop\" new enable=Yes",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

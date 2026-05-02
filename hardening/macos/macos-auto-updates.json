@@ -1,0 +1,103 @@
+{
+  "slug": "macos-auto-updates",
+  "name": "Enable Automatic Security Updates (macOS)",
+  "description": "Configures macOS to automatically check for, download, and install critical security updates and system data files without requiring user interaction.",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "darwin",
+    "macos"
+  ],
+  "target_tags": [
+    "macos",
+    "darwin",
+    "hardening"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-upd-auto-check",
+      "name": "Enable Automatic Update Check",
+      "description": "Enables automatic checking for software updates.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-upd-auto-check-on",
+          "name": "Set AutomaticCheckEnabled to true",
+          "command": "defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticCheckEnabled -bool true",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticCheckEnabled -bool false",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-upd-auto-download",
+      "name": "Enable Automatic Download",
+      "description": "Enables background downloading of available updates.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-upd-auto-download-on",
+          "name": "Set AutomaticDownload to true",
+          "command": "defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload -bool true",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload -bool false",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-upd-critical-install",
+      "name": "Enable Critical Update Auto-Install",
+      "description": "Automatically installs macOS security response and system data file updates.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-upd-critical-data-files",
+          "name": "Set CriticalUpdateInstall and ConfigDataInstall to true",
+          "command": "defaults write /Library/Preferences/com.apple.SoftwareUpdate CriticalUpdateInstall -bool true && defaults write /Library/Preferences/com.apple.SoftwareUpdate ConfigDataInstall -bool true",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "defaults write /Library/Preferences/com.apple.SoftwareUpdate CriticalUpdateInstall -bool false && defaults write /Library/Preferences/com.apple.SoftwareUpdate ConfigDataInstall -bool false",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-upd-auto-install",
+      "name": "Enable Automatic macOS Updates Install",
+      "description": "Enables automatic installation of macOS updates.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-upd-auto-install-on",
+          "name": "Set AutomaticallyInstallMacOSUpdates to true",
+          "command": "defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates -bool true",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates -bool false",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

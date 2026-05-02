@@ -1,0 +1,48 @@
+{
+  "slug": "windows-disk-cleanup",
+  "name": "Disk Cleanup",
+  "description": "Frees up disk space by clearing the user temporary directories.",
+  "risk_level": "low",
+  "risk_score": 3,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "maintenance",
+    "cleanup"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-clear-temp-folders",
+      "name": "Clear Windows Temp Folders",
+      "description": "Deletes contents of C:\\Windows\\Temp and %TEMP% folders.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-del-windows-temp",
+          "name": "Clear C:\\Windows\\Temp",
+          "command": "powershell -Command \"$before = (Get-ChildItem -Path 'C:\\Windows\\Temp' -Recurse -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum; try { Get-ChildItem -Path 'C:\\Windows\\Temp\\*' -Recurse -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue } catch {}; $after = (Get-ChildItem -Path 'C:\\Windows\\Temp' -Recurse -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum; $freed = [math]::Round(($before - $after) / 1MB, 2); Write-Host \"Cleaned C:\\Windows\\Temp - Freed: $freed MB\"; exit 0\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 60,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-del-local-temp",
+          "name": "Clear %TEMP%",
+          "command": "powershell -Command \"$before = (Get-ChildItem -Path $env:TEMP -Recurse -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum; try { Get-ChildItem -Path $env:TEMP\\* -Recurse -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue } catch {}; $after = (Get-ChildItem -Path $env:TEMP -Recurse -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum; $freed = [math]::Round(($before - $after) / 1MB, 2); Write-Host \"Cleaned %TEMP% - Freed: $freed MB\"; exit 0\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 60,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

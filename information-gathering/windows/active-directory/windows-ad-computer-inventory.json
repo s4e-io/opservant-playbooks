@@ -1,0 +1,190 @@
+{
+  "slug": "windows-ad-computer-inventory",
+  "name": "Active Directory Computer Objects Inventory ",
+  "description": "Comprehensive computer object inventory including all computers, servers, workstations, domain controllers, inactive computers, OS distribution, and BitLocker status",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 360,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "computers",
+    "inventory"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-all-computers-enumeration",
+      "name": "All Computers Enumeration",
+      "description": "Enumerate all computer objects in the domain",
+      "timeout_seconds": 70,
+      "actions": [
+        {
+          "slug": "windows-all-computers",
+          "name": "Get all computers",
+          "description": "Get all computer accounts",
+          "command": "powershell -Command \"Get-ADComputer -Filter * -Properties OperatingSystem, OperatingSystemVersion, LastLogonDate, Enabled | Select-Object Name, DNSHostName, OperatingSystem, OperatingSystemVersion, LastLogonDate, Enabled | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 25,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-count-computers",
+          "name": "Count computers",
+          "description": "Count total computers",
+          "command": "powershell -Command \"$total = (Get-ADComputer -Filter *).Count; $enabled = (Get-ADComputer -Filter {Enabled -eq $true}).Count; $disabled = (Get-ADComputer -Filter {Enabled -eq $false}).Count; Write-Output \"Total Computers: $total\"; Write-Output \"Enabled: $enabled\"; Write-Output \"Disabled: $disabled\" | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-computer-types",
+      "name": "Computer Types Categorization",
+      "description": "Categorize computers by type (DCs, Servers, Workstations)",
+      "timeout_seconds": 80,
+      "actions": [
+        {
+          "slug": "windows-domain-controllers",
+          "name": "Get Domain Controllers",
+          "description": "Get Domain Controllers",
+          "command": "powershell -Command \"Get-ADComputer -Filter {PrimaryGroupID -eq 516} -Properties OperatingSystem | Select-Object Name, DNSHostName, OperatingSystem, Enabled | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-servers",
+          "name": "Get Server computers",
+          "description": "Get Server computers",
+          "command": "powershell -Command \"Get-ADComputer -Filter {OperatingSystem -like '*Server*'} -Properties OperatingSystem, OperatingSystemVersion | Select-Object Name, OperatingSystem, OperatingSystemVersion, Enabled | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 25,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-workstations",
+          "name": "Get Workstations",
+          "description": "Get Workstation computers",
+          "command": "powershell -Command \"Get-ADComputer -Filter {OperatingSystem -like '*Windows 10*' -or OperatingSystem -like '*Windows 11*'} -Properties OperatingSystem | Select-Object Name, DNSHostName, OperatingSystem, Enabled | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 25,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-inactive-computers",
+      "name": "Inactive Computers Detection",
+      "description": "Identify inactive and stale computer accounts",
+      "timeout_seconds": 70,
+      "actions": [
+        {
+          "slug": "windows-inactive-90-days",
+          "name": "Inactive computers (90+ days)",
+          "description": "Get computers inactive for 90+ days",
+          "command": "powershell -Command \"$inactiveDate = (Get-Date).AddDays(-90); Get-ADComputer -Filter * -Properties LastLogonDate | Where-Object {$_.LastLogonDate -lt $inactiveDate -and $_.LastLogonDate -ne $null -and $_.Enabled -eq $true} | Select-Object Name, OperatingSystem, LastLogonDate, Enabled | Sort-Object LastLogonDate | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 25,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-never-logged-on",
+          "name": "Computers never logged on",
+          "description": "Get computers that never logged on",
+          "command": "powershell -Command \"Get-ADComputer -Filter * -Properties LastLogonDate | Where-Object {$_.LastLogonDate -eq $null} | Select-Object Name, Created, Enabled | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-os-distribution",
+      "name": "Operating System Distribution",
+      "description": "Analyze OS versions and distribution across computers",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-os-distribution",
+          "name": "OS distribution",
+          "description": "Group computers by OS",
+          "command": "powershell -Command \"Get-ADComputer -Filter * -Properties OperatingSystem | Group-Object OperatingSystem | Select-Object Name, Count | Sort-Object Count -Descending | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-os-versions",
+          "name": "OS versions",
+          "description": "Get OS version details",
+          "command": "powershell -Command \"Get-ADComputer -Filter * -Properties OperatingSystem, OperatingSystemVersion | Group-Object OperatingSystem, OperatingSystemVersion | Select-Object @{Name='OS';Expression={$_.Values[0]}}, @{Name='Version';Expression={$_.Values[1]}}, Count | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-computer-security-status",
+      "name": "Computer Security Status",
+      "description": "Check computer account security settings",
+      "timeout_seconds": 80,
+      "actions": [
+        {
+          "slug": "windows-computer-password-age",
+          "name": "Computer password age",
+          "description": "Get computer password last set dates",
+          "command": "powershell -Command \"Get-ADComputer -Filter * -Properties PasswordLastSet | Select-Object Name, PasswordLastSet, Enabled | Sort-Object PasswordLastSet | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-computer-summary",
+          "name": "Computer inventory summary",
+          "description": "Computer summary statistics",
+          "command": "powershell -Command \"$dcs = (Get-ADComputer -Filter {PrimaryGroupID -eq 516}).Count; $servers = (Get-ADComputer -Filter {OperatingSystem -like '*Server*'}).Count; $workstations = (Get-ADComputer -Filter {OperatingSystem -like '*Windows 10*' -or OperatingSystem -like '*Windows 11*'}).Count; Write-Output '=== COMPUTER INVENTORY SUMMARY ==='; Write-Output \"Domain Controllers: $dcs\"; Write-Output \"Servers: $servers\"; Write-Output \"Workstations: $workstations\"; Write-Output '=== END OF SUMMARY ===' | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 25,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

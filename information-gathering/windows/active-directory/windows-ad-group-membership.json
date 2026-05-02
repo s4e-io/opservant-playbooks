@@ -1,0 +1,238 @@
+{
+  "slug": "windows-ad-group-membership",
+  "name": "Active Directory Group Membership Analysis",
+  "description": "Comprehensive group membership analysis including all groups, privileged groups, nested memberships, empty groups, and group scope analysis",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 360,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "groups",
+    "membership"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-all-s-enumeration",
+      "name": "All Groups Enumeration",
+      "description": "Enumerate all groups in the domain",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-all-s",
+          "name": "Get all groups",
+          "description": "Get all AD groups",
+          "command": "powershell -Command \"Get-ADGroup -Filter * -Properties Description, GroupScope, GroupCategory | Select-Object Name, SamAccountName, GroupScope, GroupCategory, Description | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-count-s",
+          "name": "Count groups by type",
+          "description": "Count total groups",
+          "command": "powershell -Command \"$totalGroups = (Get-ADGroup -Filter *).Count; $securityGroups = (Get-ADGroup -Filter {GroupCategory -eq 'Security'}).Count; $distributionGroups = (Get-ADGroup -Filter {GroupCategory -eq 'Distribution'}).Count; Write-Output \"Total Groups: $totalGroups\"; Write-Output \"Security Groups: $securityGroups\"; Write-Output \"Distribution Groups: $distributionGroups\" | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-privileged-membership",
+      "name": "Privileged Group Membership",
+      "description": "Analyze membership of privileged groups",
+      "timeout_seconds": 90,
+      "actions": [
+        {
+          "slug": "windows-domain-admins-details",
+          "name": "Domain Admins membership details",
+          "description": "Get Domain Admins members with details",
+          "command": "powershell -Command \"Get-ADGroupMember -Identity 'Domain Admins' | ForEach-Object { Get-ADUser $_.SamAccountName -Properties Enabled, LastLogonDate, PasswordLastSet -ErrorAction SilentlyContinue | Select-Object SamAccountName, Name, Enabled, LastLogonDate, PasswordLastSet } | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-enterprise-admins-members",
+          "name": "Enterprise Admins members",
+          "description": "Get Enterprise Admins members",
+          "command": "powershell -Command \"try { Get-ADGroupMember -Identity 'Enterprise Admins' -Recursive | Select-Object SamAccountName, Name, objectClass, distinguishedName | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'Enterprise Admins group not accessible' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-schema-admins-members",
+          "name": "Schema Admins members",
+          "description": "Get Schema Admins members",
+          "command": "powershell -Command \"try { Get-ADGroupMember -Identity 'Schema Admins' -Recursive | Select-Object SamAccountName, Name, objectClass | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'Schema Admins group not accessible' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-administrators-members",
+          "name": "Administrators group members",
+          "description": "Get Administrators group members",
+          "command": "powershell -Command \"Get-ADGroupMember -Identity 'Administrators' | Select-Object SamAccountName, Name, objectClass | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-adminsdholder-s",
+          "name": "AdminSDHolder protected groups",
+          "description": "Get all privileged groups AdminSDHolder protected",
+          "command": "powershell -Command \"Get-ADGroup -LDAPFilter '(adminCount=1)' -Properties adminCount, whenChanged | Select-Object Name, SamAccountName, GroupScope, adminCount, whenChanged | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-nested-s-analysis",
+      "name": "Nested Groups Analysis",
+      "description": "Analyze nested group memberships and hierarchies",
+      "timeout_seconds": 70,
+      "actions": [
+        {
+          "slug": "windows-s-with-nested",
+          "name": "Groups containing other groups",
+          "description": "Get groups with nested members",
+          "command": "powershell -Command \"Get-ADGroup -Filter * | Where-Object { (Get-ADGroupMember -Identity $_.SamAccountName | Where-Object {$_.objectClass -eq 'group'}).Count -gt 0 } | Select-Object Name, SamAccountName, GroupScope | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-recursive-domain-admins",
+          "name": "Recursive Domain Admins membership",
+          "description": "Get recursive Domain Admins membership",
+          "command": "powershell -Command \"Get-ADGroupMember -Identity 'Domain Admins' -Recursive | Select-Object SamAccountName, Name, objectClass | Group-Object objectClass | Format-Table Name, Count -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-empty-s",
+      "name": "Empty Groups Detection",
+      "description": "Identify groups with no members",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-find-empty-s",
+          "name": "List empty groups",
+          "description": "Find empty groups",
+          "command": "powershell -Command \"Get-ADGroup -Filter * | Where-Object { (Get-ADGroupMember -Identity $_.SamAccountName).Count -eq 0 } | Select-Object Name, SamAccountName, GroupScope, GroupCategory, Created | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-empty-s-by-scope",
+          "name": "Count empty groups by scope",
+          "description": "Count empty groups by scope",
+          "command": "powershell -Command \"$emptyGroups = Get-ADGroup -Filter * | Where-Object { (Get-ADGroupMember -Identity $_.SamAccountName -ErrorAction SilentlyContinue).Count -eq 0 }; $emptyDL = ($emptyGroups | Where-Object {$_.GroupScope -eq 'DomainLocal'}).Count; $emptyGlobal = ($emptyGroups | Where-Object {$_.GroupScope -eq 'Global'}).Count; $emptyUniversal = ($emptyGroups | Where-Object {$_.GroupScope -eq 'Universal'}).Count; Write-Output \"Empty Domain Local: $emptyDL\"; Write-Output \"Empty Global: $emptyGlobal\"; Write-Output \"Empty Universal: $emptyUniversal\" | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 25,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-scope-analysis",
+      "name": "Group Scope Analysis",
+      "description": "Analyze group distribution by scope and type",
+      "timeout_seconds": 90,
+      "actions": [
+        {
+          "slug": "windows-domain-local-s",
+          "name": "Domain Local groups",
+          "description": "Get Domain Local groups",
+          "command": "powershell -Command \"Get-ADGroup -Filter {GroupScope -eq 'DomainLocal'} -Properties MemberOf | Select-Object Name, SamAccountName, GroupCategory, @{Name='MemberCount';Expression={(Get-ADGroupMember -Identity $_.SamAccountName -ErrorAction SilentlyContinue).Count}} | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-global-s",
+          "name": "Global groups",
+          "description": "Get Global groups",
+          "command": "powershell -Command \"Get-ADGroup -Filter {GroupScope -eq 'Global'} | Select-Object Name, SamAccountName, GroupCategory | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-universal-s",
+          "name": "Universal groups",
+          "description": "Get Universal groups",
+          "command": "powershell -Command \"Get-ADGroup -Filter {GroupScope -eq 'Universal'} -Properties MemberOf | Select-Object Name, SamAccountName, GroupCategory, MemberOf | Format-List | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-scope-summary",
+          "name": "Group scope summary",
+          "description": "Group summary statistics",
+          "command": "powershell -Command \"$dlGroups = (Get-ADGroup -Filter {GroupScope -eq 'DomainLocal'}).Count; $globalGroups = (Get-ADGroup -Filter {GroupScope -eq 'Global'}).Count; $universalGroups = (Get-ADGroup -Filter {GroupScope -eq 'Universal'}).Count; Write-Output '=== GROUP SCOPE SUMMARY ==='; Write-Output \"Domain Local Groups: $dlGroups\"; Write-Output \"Global Groups: $globalGroups\"; Write-Output \"Universal Groups: $universalGroups\"; Write-Output '=== END OF SUMMARY ===' | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 25,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

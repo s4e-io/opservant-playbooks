@@ -1,0 +1,566 @@
+{
+  "slug": "windows-user-group-info",
+  "name": "Windows User and Group Information Collection",
+  "description": "Comprehensive user and group information gathering for Windows systems including local users, groups, memberships, privileges, domain information, security policies, and audit logs",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 300,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "user",
+    "group",
+    "security"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-basic",
+      "name": "Basic User Information",
+      "description": "Collect basic information about current user and local users",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-current",
+          "name": "Get current logged-in user",
+          "description": "Get current logged-in user",
+          "command": "whoami",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-current-sid",
+          "name": "Get current user SID",
+          "description": "Get current user details with domain info",
+          "command": "whoami /user",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-local-s-list",
+          "name": "List all local users",
+          "description": "List all local users",
+          "command": "net user",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-local-s-detailed",
+          "name": "Get local user accounts detailed",
+          "description": "Get local user accounts with PowerShell",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_UserAccount -Filter ''LocalAccount=True'' | Format-Table Name, Disabled, @{Name=''PasswordRequired'';Expression={$_.PasswordRequired}}, @{Name=''AccountType'';Expression={$_.AccountType}} -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-profiles",
+          "name": "Get user profiles",
+          "description": "Get user profiles on system",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_UserProfile | Select-Object LocalPath, SID, LastUseTime, Loaded | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-detailed",
+      "name": "Detailed User Information",
+      "description": "Collect detailed information about user accounts including privileges and rights",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-wmi-local-s",
+          "name": "Get local users via WMI",
+          "description": "Get all local user accounts with WMI",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_UserAccount -Filter ''LocalAccount=True'' | Format-Table Name, SID, AccountType, Disabled, Lockout, PasswordRequired -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-current-privileges",
+          "name": "Get current user privileges",
+          "description": "Get current user privileges",
+          "command": "whoami /priv",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-current-s",
+          "name": "Get current user groups",
+          "description": "Get current user group memberships",
+          "command": "whoami /groups",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-current-all",
+          "name": "Get all current user information",
+          "description": "Get all user information with whoami",
+          "command": "powershell -c 'whoami /all 2>&1; exit 0'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-check-admin-status",
+          "name": "Check administrator status",
+          "description": "Check if current user is administrator",
+          "command": "powershell -c '([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) | Out-String'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-local-s",
+      "name": "Local Groups Information",
+      "description": "Collect information about local groups and their memberships",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-local-s-list-1",
+          "name": "List all local groups",
+          "description": "List all local groups",
+          "command": "net localgroup",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-local-s-detailed-1",
+          "name": "Get local groups detailed",
+          "description": "Get local groups with PowerShell",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_Group -Filter ''LocalAccount=True'' | Format-Table Name, SID, Description -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-administrators-members-1",
+          "name": "Get Administrators group members",
+          "description": "Get Administrators group members",
+          "command": "net localgroup Administrators",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-s-members",
+          "name": "Get Users group members",
+          "description": "Get Users group members",
+          "command": "net localgroup Users",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-rdp-s-members",
+          "name": "Get Remote Desktop Users members",
+          "description": "Get Remote Desktop Users group members",
+          "command": "powershell -c '$output = net localgroup \"Remote Desktop Users\" 2>&1; if ($LASTEXITCODE -ne 0) { $output = net localgroup \"Uzaktan Masaüstü Kullanıcıları\" 2>&1 }; if ($LASTEXITCODE -eq 0) { $output } else { Write-Output \"Group not found\" }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-membership-details",
+      "name": "Group Membership Details",
+      "description": "Detailed information about group memberships and relationships",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-all-memberships",
+          "name": "Get all group memberships",
+          "description": "Get all local group memberships with PowerShell",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_Group -Filter ''LocalAccount=True'' | Select-Object Name, SID | Format-List | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-wmi-local-s-1",
+          "name": "Get local groups via WMI",
+          "description": "Get local groups via WMI",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_Group -Filter ''LocalAccount=True'' | Format-Table Name, SID, Description -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-wmi-members",
+          "name": "Get group-user relationships",
+          "description": "Get group members for specific groups via WMI",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_GroupUser | Select-Object GroupComponent, PartComponent | Format-List | Select-Object -First 50 | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-domain",
+      "name": "Domain Information",
+      "description": "Collect domain-related user and group information if system is domain-joined",
+      "timeout_seconds": 90,
+      "actions": [
+        {
+          "slug": "windows-check-domain-joined",
+          "name": "Check domain membership",
+          "description": "Check if computer is domain-joined",
+          "command": "powershell -c '(Get-CimInstance -ClassName Win32_ComputerSystem).PartOfDomain | Out-String'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-domain-name",
+          "name": "Get domain name",
+          "description": "Get domain name",
+          "command": "powershell -c '(Get-CimInstance -ClassName Win32_ComputerSystem).Domain | Out-String'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-domain-s",
+          "name": "Get domain users",
+          "description": "Get domain users (if domain-joined)",
+          "command": "powershell -c '$output = net user /domain 2>&1; if ($LASTEXITCODE -eq 0) { $output } else { Write-Output ''Not domain-joined or cannot access domain'' }; exit 0'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-domain-s-1",
+          "name": "Get domain groups",
+          "description": "Get domain groups (if domain-joined)",
+          "command": "powershell -c '$output = net group /domain 2>&1; if ($LASTEXITCODE -eq 0) { $output } else { Write-Output ''Not domain-joined or cannot access domain'' }; exit 0'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-domain-controllers-1",
+          "name": "Get domain controllers",
+          "description": "Get domain controller information",
+          "command": "powershell -c 'try { if (Get-Command nltest -ErrorAction SilentlyContinue) { $output = nltest /dclist: 2>&1; if ($LASTEXITCODE -eq 0) { $output | Out-String } else { Write-Output \"System is not domain-joined or domain controllers not accessible\" } } else { Write-Output \"nltest not available - system may not be domain-joined\" } } catch { Write-Output \"System is not domain-joined or domain controllers not accessible\" }; exit 0'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-security-policies",
+      "name": "Security Policies and Settings",
+      "description": "Collect security policy information related to users and accounts",
+      "timeout_seconds": 90,
+      "actions": [
+        {
+          "slug": "windows-export-security-policy",
+          "name": "Export security policy",
+          "description": "Export local security policy",
+          "command": "powershell -c 'secedit /export /cfg $env:TEMP\\security_policy_$PID.txt /quiet | Out-Null; if (Test-Path $env:TEMP\\security_policy_$PID.txt) { Get-Content $env:TEMP\\security_policy_$PID.txt | Select-Object -First 100 | Out-String; Remove-Item $env:TEMP\\security_policy_$PID.txt -Force } else { Write-Output ''Cannot export security policy'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-password-policy",
+          "name": "Get password policy",
+          "description": "Get password policy",
+          "command": "net accounts",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-lockout-policy-1",
+          "name": "Get lockout policy",
+          "description": "Get account lockout policy",
+          "command": "powershell -c 'net accounts | Select-String -Pattern ''Lockout'' | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-rights-assignment",
+          "name": "Get user rights assignment",
+          "description": "Get user rights assignment",
+          "command": "powershell -c 'secedit /export /areas USER_RIGHTS /cfg $env:TEMP\\user_rights_$PID.txt /quiet | Out-Null; if (Test-Path $env:TEMP\\user_rights_$PID.txt) { Get-Content $env:TEMP\\user_rights_$PID.txt | Select-String -Pattern ''Se'' | Select-Object -First 50 | Out-String; Remove-Item $env:TEMP\\user_rights_$PID.txt -Force } else { Write-Output ''Cannot export user rights'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-account-status-1",
+      "name": "User Account Status",
+      "description": "Check status of user accounts including disabled, locked, and expired accounts",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-disabled-s-1",
+          "name": "Get disabled users",
+          "description": "Get disabled user accounts",
+          "command": "powershell -c '$disabled = Get-WmiObject -Class Win32_UserAccount -Filter ''LocalAccount=True AND Disabled=True''; if ($disabled) { $disabled | Format-Table Name, Disabled, PasswordRequired -AutoSize | Out-String -Width 4096 } else { Write-Output ''No disabled user accounts found'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-password-never-expires-1",
+          "name": "Get users with non-expiring passwords",
+          "description": "Get users with passwords that never expire",
+          "command": "powershell -c '$noExpire = Get-WmiObject -Class Win32_UserAccount -Filter ''LocalAccount=True AND PasswordExpires=False''; if ($noExpire) { $noExpire | Format-Table Name, Disabled, PasswordRequired -AutoSize | Out-String -Width 4096 } else { Write-Output ''No accounts with password never expires setting'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-never-logged-on-2",
+          "name": "Get users who never logged on",
+          "description": "Get users who never logged on",
+          "command": "powershell -c 'Get-WmiObject -Class Win32_UserAccount -Filter ''LocalAccount=True'' | Format-Table Name, Disabled, PasswordRequired, @{Name=''Status'';Expression={''Check LastUseTime in profiles''}} -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-profiles-activity",
+          "name": "Get user profile activity",
+          "description": "Get all user profiles with last use time",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_UserProfile | Select-Object LocalPath, LastUseTime, Loaded | Format-Table -AutoSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-logon-authentication-events",
+      "name": "Logon and Authentication Events",
+      "description": "Collect logon events, failed authentication attempts, and session information",
+      "timeout_seconds": 90,
+      "actions": [
+        {
+          "slug": "windows-successful-logons",
+          "name": "Get successful logon events",
+          "description": "Get recent successful logon events",
+          "command": "powershell -c 'try { Get-EventLog -LogName Security -InstanceId 4624 -Newest 20 -ErrorAction Stop | Format-Table TimeGenerated, UserName, Message -AutoSize -Wrap | Select-Object -First 50 | Out-String -Width 4096 } catch { Write-Output ''Cannot access Security log - Administrator privileges required'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-failed-logons",
+          "name": "Get failed logon events",
+          "description": "Get recent failed logon events",
+          "command": "powershell -c 'try { Get-EventLog -LogName Security -InstanceId 4625 -Newest 20 -ErrorAction Stop | Format-Table TimeGenerated, UserName, Message -AutoSize -Wrap | Select-Object -First 50 | Out-String -Width 4096 } catch { Write-Output ''Cannot access Security log - Administrator privileges required'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-logged-on-s",
+          "name": "Get currently logged on users",
+          "description": "Get currently logged on users",
+          "command": "powershell -c '$output = & query user 2>&1; if ($LASTEXITCODE -eq 0) { $output | Out-String } else { Write-Output ''Cannot retrieve logged on users'' }; exit 0'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-sessions",
+          "name": "Get user sessions",
+          "description": "Get user sessions information",
+          "command": "powershell -c 'try { & qwinsta 2>&1 | Out-String } catch { Write-Output ''Cannot retrieve session information'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-uac-settings",
+      "name": "User Account Control (UAC) Settings",
+      "description": "Collect UAC configuration and settings",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-uac-status",
+          "name": "Get UAC status",
+          "description": "Get UAC status",
+          "command": "powershell -c 'reg query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System /v EnableLUA | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-uac-admin-prompt",
+          "name": "Get UAC admin prompt behavior",
+          "description": "Get UAC prompt behavior for administrators",
+          "command": "powershell -c 'reg query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System /v ConsentPromptBehaviorAdmin | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-uac-prompt",
+          "name": "Get UAC user prompt behavior",
+          "description": "Get UAC prompt behavior for standard users",
+          "command": "powershell -c 'reg query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System /v ConsentPromptBehaviorUser | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-display-summary",
+      "name": "Display Collection Summary",
+      "description": "Display summary of collected user and group information",
+      "timeout_seconds": 15,
+      "actions": [
+        {
+          "slug": "windows-display-summary",
+          "name": "Display collection summary",
+          "description": "Display collection summary",
+          "command": "powershell -c 'Write-Host ''''; Write-Host ''========================================''; Write-Host ''Windows User and Group Information Collection''; Write-Host ''========================================''; Write-Host (''Computer: '' + (Get-CimInstance -ClassName Win32_ComputerSystem).Name); Write-Host (''Collection completed at: '' + (Get-Date)); Write-Host ''========================================''; Write-Host ''Information collected:''; Write-Host ''- Current user identity and privileges''; Write-Host ''- Local users and their status''; Write-Host ''- Local groups and memberships''; Write-Host ''- Domain information (if applicable)''; Write-Host ''- Security policies and UAC settings''; Write-Host ''- Logon events and sessions''; Write-Host ''========================================'''",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

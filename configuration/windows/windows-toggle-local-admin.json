@@ -1,0 +1,38 @@
+{
+  "slug": "windows-toggle-local-admin",
+  "name": "Disable Local Administrator Account",
+  "description": "Disables the built-in local Administrator account to prevent unauthorized access.",
+  "risk_level": "medium",
+  "risk_score": 5,
+  "timeout_seconds": 30,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "configuration",
+    "users"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-disable-admin",
+      "name": "Disable Administrator",
+      "description": "Uses net user to disable the active state of the Administrator account.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-user-disable",
+          "name": "net user Administrator /active:no",
+          "command": "net user Administrator /active:no",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "rollback_command": "net user Administrator /active:yes",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

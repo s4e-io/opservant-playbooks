@@ -1,0 +1,48 @@
+{
+  "slug": "linux-packet-list",
+  "name": "List Installed Packages (Ubuntu)",
+  "description": "Lists all installed software packages on Ubuntu systems using dpkg and snap package managers.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "ubuntu",
+    "debian"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-info-packet-list",
+      "name": "List Packages",
+      "description": "Retrieve the list of installed packages using Ubuntu package managers.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-info-list-packages-dpkg",
+          "name": "List APT/dpkg Packages",
+          "command": "dpkg -l",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-info-list-packages-snap",
+          "name": "List Snap Packages",
+          "command": "snap list",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

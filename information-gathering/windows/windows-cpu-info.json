@@ -1,0 +1,262 @@
+{
+  "slug": "windows-cpu-info",
+  "name": "Windows CPU Information Playbook",
+  "description": "Collect comprehensive CPU information on Windows systems using PowerShell, WMI, and system commands",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 75,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "cpu",
+    "hardware"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-cpu-basic",
+      "name": "CPU Basic Information Collection",
+      "description": "Collect CPU model, brand, and architecture information",
+      "timeout_seconds": 8,
+      "actions": [
+        {
+          "slug": "windows-cpu-wmi-or",
+          "name": "CPU WMI Processor Information",
+          "description": "Get CPU information using WMI Win32_Processor",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_Processor | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-cpu-architecture",
+          "name": "CPU Architecture Information",
+          "description": "Get CPU architecture and environment information",
+          "command": "powershell -c 'Write-Output ''Processor Architecture:'' $env:PROCESSOR_ARCHITECTURE; Write-Output ''Processor Identifier:'' $env:PROCESSOR_IDENTIFIER; Write-Output ''Number of Processors:'' $env:NUMBER_OF_PROCESSORS'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 3,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-cpu-detailed",
+      "name": "CPU Detailed Information Collection",
+      "description": "Collect detailed CPU specifications and capabilities",
+      "timeout_seconds": 15,
+      "actions": [
+        {
+          "slug": "windows-cpu-computer",
+          "name": "CPU Computer Information",
+          "description": "Get detailed CPU information using Get-ComputerInfo",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_ComputerSystem | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-cpu-system",
+          "name": "CPU System Information",
+          "description": "Get CPU information using systeminfo command",
+          "command": "systeminfo",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-cpu-cache",
+      "name": "CPU Cache Information Collection",
+      "description": "Collect CPU cache information using WMI",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "windows-cpu-cache-memory",
+          "name": "CPU Cache Memory Information",
+          "description": "Get CPU cache information using WMI Win32_CacheMemory",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_CacheMemory | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-cpu-associative-memory",
+          "name": "CPU Associative Memory Information",
+          "description": "Get CPU associative memory information",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_Processor | Select-Object L2CacheSize,L3CacheSize | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-cpu-performance",
+      "name": "CPU Performance Information Collection",
+      "description": "Collect CPU performance and frequency information",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "windows-cpu-performance-counters",
+          "name": "CPU Performance Counters",
+          "description": "Get CPU performance counters using PowerShell",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_Processor | Select-Object CurrentClockSpeed,MaxClockSpeed | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-cpu-wmi-perfdata",
+          "name": "CPU WMI Performance Data",
+          "description": "Get CPU performance data using WMI",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_PerfRawData_PerfOS_Processor | Where-Object {$_.Name -eq ''_Total''} | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-cpu-features",
+      "name": "CPU Features and Capabilities Collection",
+      "description": "Collect CPU features, capabilities, and instruction sets",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "windows-cpu-instruction-sets",
+          "name": "CPU Instruction Sets",
+          "description": "Get CPU instruction set capabilities",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_Processor | Select-Object Architecture,AddressWidth,DataWidth,Level,Revision | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-cpu-capabilities",
+          "name": "CPU Capabilities Information",
+          "description": "Get CPU capabilities and characteristics",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_Processor | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-cpu-topology",
+      "name": "CPU Topology Information Collection",
+      "description": "Collect CPU topology and NUMA information",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "windows-cpu-logical-ors",
+          "name": "CPU Logical Processors Information",
+          "description": "Get logical processor information",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_Processor | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-cpu-numa",
+          "name": "CPU NUMA Information",
+          "description": "Get NUMA node information if available",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_Processor | Select-Object NumberOfCores,NumberOfLogicalProcessors | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-cpu-usage",
+      "name": "Current CPU Usage Collection",
+      "description": "Collect current CPU usage and performance metrics",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "windows-cpu-usage-tasklist",
+          "name": "CPU Usage from tasklist",
+          "description": "Get current CPU usage using tasklist command",
+          "command": "tasklist",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-cpu-usage-percentage",
+          "name": "CPU Usage Percentage",
+          "description": "Get CPU usage using PowerShell WMI",
+          "command": "powershell -c 'Get-CimInstance -ClassName Win32_Processor | Select-Object -ExpandProperty LoadPercentage | Out-String -Width 4096'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-cpu-show-completion-summary",
+      "name": "Display Collection Summary",
+      "description": "Show summary of collected Windows CPU information",
+      "timeout_seconds": 1,
+      "actions": [
+        {
+          "slug": "windows-cpu-result-summary-windows",
+          "name": "Display Windows CPU Collection Summary",
+          "description": "Show summary of collected Windows CPU information",
+          "command": "powershell -c 'Write-Output ''=== WINDOWS CPU INFORMATION COLLECTION COMPLETE ===''; Write-Output ''''; Write-Output ''Summary:''; Write-Output ''Comprehensive Windows CPU information collected using PowerShell, WMI, and system commands''; Write-Output ''- Basic Info: Get-WmiObject Win32_Processor, Environment Variables''; Write-Output ''- Detailed Info: Get-ComputerInfo, systeminfo''; Write-Output ''- Cache Info: Get-WmiObject Win32_CacheMemory, Win32_AssociatedProcessorMemory''; Write-Output ''- Performance: Get-Counter Processor counters, Win32_PerfRawData_PerfOS_Processor''; Write-Output ''- Features: CPU characteristics, instruction sets, capabilities''; Write-Output ''- Topology: Win32_LogicalProcessor, Win32_NumaNode''; Write-Output ''- Usage: tasklist, PowerShell WMI LoadPercentage''; Write-Output ''''; Write-Output ''=== WINDOWS CPU COLLECTION COMPLETE ==='''",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 1,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

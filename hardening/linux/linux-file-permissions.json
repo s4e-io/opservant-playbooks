@@ -1,0 +1,119 @@
+{
+  "slug": "linux-file-permissions",
+  "name": "Harden Sensitive File Permissions",
+  "description": "Restricts file permissions on critical system files including /etc/passwd, /etc/shadow, /etc/group, /etc/gshadow, SSH config, and cron directories to prevent unauthorized access and information disclosure.",
+  "risk_level": "medium",
+  "risk_score": 4,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "hardening",
+    "permissions"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-harden-passwd-files",
+      "name": "Harden Password File Permissions",
+      "description": "Sets correct permissions on /etc/passwd, /etc/shadow, /etc/group, and /etc/gshadow.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-chmod-passwd",
+          "name": "Set /etc/passwd to 644",
+          "command": "chmod 644 /etc/passwd",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-chmod-shadow",
+          "name": "Set /etc/shadow to 640",
+          "command": "chmod 640 /etc/shadow",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-chmod-group",
+          "name": "Set /etc/group to 644",
+          "command": "chmod 644 /etc/group",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-chmod-gshadow",
+          "name": "Set /etc/gshadow to 640",
+          "command": "chmod 640 /etc/gshadow",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-harden-ssh-permissions",
+      "name": "Harden SSH File Permissions",
+      "description": "Restricts permissions on sshd_config and the SSH directory.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-chmod-sshd-config",
+          "name": "Set /etc/ssh/sshd_config to 600",
+          "command": "chmod 600 /etc/ssh/sshd_config",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-harden-cron-permissions",
+      "name": "Harden Cron Permissions",
+      "description": "Restricts access to cron directories and crontab to root only.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-chmod-crontab",
+          "name": "Restrict /etc/crontab",
+          "command": "chmod 600 /etc/crontab",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-chmod-cron-dirs",
+          "name": "Restrict /etc/cron.* Directories",
+          "command": "chmod 700 /etc/cron.d /etc/cron.daily /etc/cron.hourly /etc/cron.monthly /etc/cron.weekly",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

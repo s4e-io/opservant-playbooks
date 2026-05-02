@@ -1,0 +1,48 @@
+{
+  "slug": "linux-sync-ntp",
+  "name": "Force Time Synchronization (NTP)",
+  "description": "Forces the system clock to synchronize with network time servers, correcting time drift issues using systemd-timesyncd or chrony.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 30,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "maintenance",
+    "time"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-restart-timesync",
+      "name": "Restart Time Synchronization Services",
+      "description": "Restarts common time synchronization services to force an immediate update.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-restart-timesyncd",
+          "name": "Restart systemd-timesyncd",
+          "command": "if systemctl is-active --quiet systemd-timesyncd; then systemctl restart systemd-timesyncd; echo 'systemd-timesyncd restarted'; fi",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-restart-chronyd",
+          "name": "Restart chronyd",
+          "command": "if systemctl is-active --quiet chronyd; then systemctl restart chronyd; chronyc makestep; echo 'chronyd restarted and time stepped'; fi",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

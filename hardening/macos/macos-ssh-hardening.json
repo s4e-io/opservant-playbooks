@@ -1,0 +1,124 @@
+{
+  "slug": "macos-ssh-hardening",
+  "name": "Harden SSH Configuration (macOS)",
+  "description": "Hardens the SSH server configuration on macOS by disabling root login, disabling password authentication, limiting max auth tries, and setting an idle session timeout.",
+  "risk_level": "medium",
+  "risk_score": 5,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "darwin",
+    "macos"
+  ],
+  "target_tags": [
+    "macos",
+    "darwin",
+    "hardening"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-ssh-no-root",
+      "name": "Disable Root Login",
+      "description": "Prevents direct SSH login as root.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-ssh-permit-root-no",
+          "name": "Set PermitRootLogin no",
+          "command": "sed -i '' 's/^#*PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "rollback_command": "sed -i '' 's/^PermitRootLogin no/PermitRootLogin yes/' /etc/ssh/sshd_config",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-ssh-no-password",
+      "name": "Disable Password Authentication",
+      "description": "Enforces key-based authentication only by disabling password login.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-ssh-password-auth-no",
+          "name": "Set PasswordAuthentication no",
+          "command": "sed -i '' 's/^#*PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "rollback_command": "sed -i '' 's/^PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-ssh-max-auth-tries",
+      "name": "Limit Max Auth Tries",
+      "description": "Limits authentication attempts to 3 before disconnecting.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-ssh-max-tries-3",
+          "name": "Set MaxAuthTries 3",
+          "command": "sed -i '' 's/^#*MaxAuthTries.*/MaxAuthTries 3/' /etc/ssh/sshd_config",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "sed -i '' 's/^MaxAuthTries 3/MaxAuthTries 6/' /etc/ssh/sshd_config",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-ssh-idle-timeout",
+      "name": "Set Session Idle Timeout",
+      "description": "Disconnects idle SSH sessions after 300 seconds of inactivity.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-ssh-alive-interval",
+          "name": "Set ClientAliveInterval 300",
+          "command": "sed -i '' 's/^#*ClientAliveInterval.*/ClientAliveInterval 300/' /etc/ssh/sshd_config && sed -i '' 's/^#*ClientAliveCountMax.*/ClientAliveCountMax 0/' /etc/ssh/sshd_config",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "sed -i '' 's/^ClientAliveInterval 300/ClientAliveInterval 0/' /etc/ssh/sshd_config",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-ssh-restart",
+      "name": "Restart SSH Service",
+      "description": "Restarts the SSH service to apply all configuration changes.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-ssh-launchctl-restart",
+          "name": "Restart SSHD via launchctl",
+          "command": "launchctl unload /System/Library/LaunchDaemons/ssh.plist && launchctl load /System/Library/LaunchDaemons/ssh.plist",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "launchctl unload /System/Library/LaunchDaemons/ssh.plist && launchctl load /System/Library/LaunchDaemons/ssh.plist",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

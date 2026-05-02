@@ -1,0 +1,82 @@
+{
+  "slug": "macos-firewall-enable",
+  "name": "Enable macOS Application Firewall",
+  "description": "Enables the macOS Application Firewall using socketfilterfw, turns on stealth mode to prevent ICMP probe responses, and enables logging.",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "darwin",
+    "macos"
+  ],
+  "target_tags": [
+    "macos",
+    "darwin",
+    "hardening"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-fw-enable",
+      "name": "Enable Application Firewall",
+      "description": "Turns on the macOS Application Firewall via socketfilterfw.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-fw-setglobalstate-on",
+          "name": "Set Firewall Global State On",
+          "command": "/usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "/usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate off",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-fw-stealth",
+      "name": "Enable Stealth Mode",
+      "description": "Prevents the system from responding to ICMP ping requests and port probes from closed ports.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-fw-setstealthmode-on",
+          "name": "Set Stealth Mode On",
+          "command": "/usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "/usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode off",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-fw-logging",
+      "name": "Enable Firewall Logging",
+      "description": "Enables firewall logging so blocked connection attempts are recorded.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-fw-setloggingmode-on",
+          "name": "Set Firewall Logging On",
+          "command": "/usr/libexec/ApplicationFirewall/socketfilterfw --setloggingmode on || defaults write /Library/Preferences/com.apple.alf loggingenabled -bool true",
+          "supported_os": [
+            "darwin",
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "rollback_command": "defaults write /Library/Preferences/com.apple.alf loggingenabled -bool false",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

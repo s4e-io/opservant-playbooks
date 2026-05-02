@@ -1,0 +1,110 @@
+{
+  "slug": "windows-ad-cs-inventory",
+  "name": "AD Certificate Services Inventory",
+  "description": "Certificate Authority inventory, certificate templates, and PKI infrastructure analysis",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 240,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "pki",
+    "certificates"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-ca-inventory",
+      "name": "Certificate Authority Inventory",
+      "description": "Enumerate Certificate Authorities",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-enterprise-cas",
+          "name": "Enterprise CAs",
+          "description": "Get Enterprise CAs",
+          "command": "powershell -Command \"certutil -TCAInfo 2>&1\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-ca-config",
+          "name": "CA configuration",
+          "description": "Get CA configuration",
+          "command": "powershell -Command \"certutil -CAInfo 2>&1\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-certificate-templates",
+      "name": "Certificate Templates",
+      "description": "Enumerate certificate templates",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-ca-templates",
+          "name": "CA templates",
+          "description": "Get certificate templates",
+          "command": "powershell -Command \"certutil -CATemplates 2>&1\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-published-certificates",
+      "name": "Published Certificates",
+      "description": "Check published certificates",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-published-certs",
+          "name": "Published certificates",
+          "description": "Get published certificates from AD",
+          "command": "powershell -Command \"try { Get-ADObject -Filter {objectClass -eq 'pKIEnrollmentService'} -Properties * | Select-Object Name, DNSHostName, distinguishedName | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'No AD CS objects found' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-pki-summary",
+      "name": "PKI Summary",
+      "description": "PKI infrastructure summary",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-pki-summary",
+          "name": "PKI summary",
+          "description": "PKI summary",
+          "command": "powershell -Command \"Write-Output '=== AD CS PKI SUMMARY ==='; certutil -ping 2>&1; Write-Output '=== END ===' | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

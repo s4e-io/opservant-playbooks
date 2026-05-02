@@ -1,0 +1,310 @@
+{
+  "slug": "windows-ad-domain-info",
+  "name": "Active Directory Domain Information Gathering - Comprehensive",
+  "description": "Comprehensive Active Directory domain information collection including domain controllers, FSMO roles, trusts, forest/domain functional levels, sites, and replication topology",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 300,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "domain",
+    "infrastructure"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-domain-basic",
+      "name": "Domain Basic Information",
+      "description": "Collect fundamental domain information including domain name, functional level, and mode",
+      "timeout_seconds": 40,
+      "actions": [
+        {
+          "slug": "windows-domain",
+          "name": "Get domain basic information",
+          "description": "Get current AD domain information",
+          "command": "powershell -Command \"Get-ADDomain | Format-List Name, DNSRoot, DomainMode, NetBIOSName, DomainSID, Forest | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-domain-functional-level",
+          "name": "Get domain functional level",
+          "description": "Get domain functional level details",
+          "command": "powershell -Command \"Get-ADDomain | Select-Object Name, DomainMode, @{Name='FunctionalLevel';Expression={$_.DomainMode}} | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-domain-guid-dates",
+          "name": "Get domain GUID and timestamps",
+          "description": "Get domain GUID and creation date",
+          "command": "powershell -Command \"Get-ADDomain | Format-List ObjectGUID, WhenCreated, WhenChanged, Modified | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-forest-information",
+      "name": "Forest Information",
+      "description": "Collect Active Directory forest information and global catalog servers",
+      "timeout_seconds": 40,
+      "actions": [
+        {
+          "slug": "windows-forest",
+          "name": "Get forest information",
+          "description": "Get AD forest configuration",
+          "command": "powershell -Command \"Get-ADForest | Format-List Name, ForestMode, RootDomain, DomainNamingMaster, SchemaMaster, Domains, Sites, GlobalCatalogs | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-forest-domains",
+          "name": "List forest domains",
+          "description": "List all domains in forest",
+          "command": "powershell -Command \"(Get-ADForest).Domains | ForEach-Object { Get-ADDomain $_ | Select-Object Name, DNSRoot, NetBIOSName } | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-global-catalogs",
+          "name": "Get global catalog servers",
+          "description": "Get global catalog servers",
+          "command": "powershell -Command \"(Get-ADForest).GlobalCatalogs | ForEach-Object { Write-Output $_ } | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-domain-controllers",
+      "name": "Domain Controllers Enumeration",
+      "description": "Enumerate all domain controllers with their properties and status",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-list-domain-controllers",
+          "name": "List all domain controllers",
+          "description": "List all domain controllers",
+          "command": "powershell -Command \"Get-ADDomainController -Filter * | Format-Table Name, Domain, Site, IPv4Address, IsGlobalCatalog, IsReadOnly, OperatingSystem -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-dc-details",
+          "name": "Get DC detailed information",
+          "description": "Get detailed DC information",
+          "command": "powershell -Command \"Get-ADDomainController -Filter * | Select-Object Name, HostName, IPv4Address, OperatingSystem, OperatingSystemVersion, Enabled | Format-List | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-dc-nltest",
+          "name": "Verify DC availability with nltest",
+          "description": "Check domain controller availability using nltest",
+          "command": "powershell -Command \"nltest /dclist:\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-fsmo-roles",
+      "name": "FSMO Roles Identification",
+      "description": "Identify all FSMO role holders in the domain and forest",
+      "timeout_seconds": 40,
+      "actions": [
+        {
+          "slug": "windows-fsmo-powershell",
+          "name": "Get FSMO roles via PowerShell",
+          "description": "Get FSMO role holders using PowerShell",
+          "command": "powershell -Command \"$domain = Get-ADDomain; $forest = Get-ADForest; Write-Output \"PDC Emulator: $($domain.PDCEmulator)\"; Write-Output \"RID Master: $($domain.RIDMaster)\"; Write-Output \"Infrastructure Master: $($domain.InfrastructureMaster)\"; Write-Output \"Schema Master: $($forest.SchemaMaster)\"; Write-Output \"Domain Naming Master: $($forest.DomainNamingMaster)\" | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-fsmo-netdom",
+          "name": "Verify FSMO roles with netdom",
+          "description": "Verify FSMO roles using netdom",
+          "command": "powershell -Command \"netdom query fsmo 2>&1\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-trust-relationships",
+      "name": "Trust Relationships Analysis",
+      "description": "Analyze domain trust relationships and their properties",
+      "timeout_seconds": 40,
+      "actions": [
+        {
+          "slug": "windows-ad-trusts",
+          "name": "Get AD trust relationships",
+          "description": "Get all domain trusts",
+          "command": "powershell -Command \"try { Get-ADTrust -Filter * | Format-Table Name, Direction, TrustType, Source, Target, SelectiveAuthentication -AutoSize | Out-String -Width 4096 } catch { Write-Output 'No trusts configured or Get-ADTrust not available' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-nltest-trusts",
+          "name": "List trusts with nltest",
+          "description": "List trusts using nltest",
+          "command": "powershell -Command \"nltest /domain_trusts /all_trusts 2>&1\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-site-topology",
+      "name": "Site Topology Information",
+      "description": "Collect Active Directory sites, subnets, and site links information",
+      "timeout_seconds": 40,
+      "actions": [
+        {
+          "slug": "windows-list-sites",
+          "name": "List AD sites",
+          "description": "List all AD sites",
+          "command": "powershell -Command \"Get-ADReplicationSite -Filter * | Format-Table Name, Description, Location, ManagedBy -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-site-subnets",
+          "name": "Get site subnets",
+          "description": "Get site subnets",
+          "command": "powershell -Command \"Get-ADReplicationSubnet -Filter * | Format-Table Name, Site, Location, Description -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-site-links",
+          "name": "Get site links",
+          "description": "Get site links",
+          "command": "powershell -Command \"Get-ADReplicationSiteLink -Filter * | Format-Table Name, Cost, ReplicationFrequencyInMinutes, SitesIncluded -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-dns-configuration",
+      "name": "DNS Configuration",
+      "description": "Verify DNS configuration and AD-integrated DNS zones",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "windows-domain-dns-servers",
+          "name": "Get domain DNS servers",
+          "description": "Get domain DNS servers",
+          "command": "powershell -Command \"(Get-ADDomain).ReplicaDirectoryServers | ForEach-Object { Resolve-DnsName $_ -Type A -ErrorAction SilentlyContinue | Select-Object Name, IPAddress } | Format-Table -AutoSize | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-check-srv-records",
+          "name": "Verify LDAP SRV records",
+          "description": "Check critical SRV records",
+          "command": "powershell -Command \"$domain = (Get-ADDomain).DNSRoot; nslookup -type=SRV _ldap._tcp.dc._msdcs.$domain 2>&1\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-domain-summary",
+      "name": "Domain Configuration Summary",
+      "description": "Display comprehensive summary of domain configuration",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "windows-domain-summary-report",
+          "name": "Generate domain summary",
+          "description": "Generate domain summary report",
+          "command": "powershell -Command \"$domain = Get-ADDomain; $forest = Get-ADForest; Write-Output '=== ACTIVE DIRECTORY DOMAIN SUMMARY ==='; Write-Output ''; Write-Output \"Domain Name: $($domain.DNSRoot)\"; Write-Output \"NetBIOS Name: $($domain.NetBIOSName)\"; Write-Output \"Domain Mode: $($domain.DomainMode)\"; Write-Output \"Forest Name: $($forest.Name)\"; Write-Output \"Forest Mode: $($forest.ForestMode)\"; Write-Output \"Domain Controllers: $((Get-ADDomainController -Filter *).Count)\"; Write-Output \"Sites: $((Get-ADReplicationSite -Filter *).Count)\"; Write-Output \"PDC Emulator: $($domain.PDCEmulator)\"; Write-Output ''; Write-Output '=== END OF SUMMARY ===' | Out-String -Width 4096\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "slug": "linux-auto-security-updates",
+  "name": "Enable Automatic Security Updates",
+  "description": "Installs and configures unattended-upgrades to automatically apply security patches on Ubuntu/Debian systems, ensuring critical vulnerabilities are patched without manual intervention.",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "linux",
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "hardening",
+    "patching"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-install-unattended-upgrades",
+      "name": "Install unattended-upgrades",
+      "description": "Installs the unattended-upgrades package for automatic security patching.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-apt-install-unattended",
+          "name": "Install unattended-upgrades Package",
+          "command": "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y unattended-upgrades",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-enable-unattended-upgrades",
+      "name": "Enable Automatic Updates",
+      "description": "Configures APT to automatically download and install security updates daily.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-configure-auto-updates",
+          "name": "Configure APT Auto Updates",
+          "command": "printf 'APT::Periodic::Update-Package-Lists \"1\";\\nAPT::Periodic::Unattended-Upgrade \"1\";\\nAPT::Periodic::AutocleanInterval \"7\";\\n' > /etc/apt/apt.conf.d/20auto-upgrades",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-enable-unattended-service",
+      "name": "Enable unattended-upgrades Service",
+      "description": "Enables and starts the unattended-upgrades systemd service.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-systemctl-enable-unattended",
+          "name": "Enable unattended-upgrades Service",
+          "command": "systemctl enable unattended-upgrades && systemctl start unattended-upgrades",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

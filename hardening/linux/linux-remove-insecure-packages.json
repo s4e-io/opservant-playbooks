@@ -1,0 +1,76 @@
+{
+  "slug": "linux-remove-insecure-packages",
+  "name": "Remove Insecure Legacy Packages",
+  "description": "Removes insecure legacy remote access packages such as telnet client, rsh client, and talk that transmit data in plaintext and should never be used on production systems.",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "linux",
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "hardening",
+    "packages"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-remove-telnet",
+      "name": "Remove Telnet Client",
+      "description": "Removes the telnet client package which sends credentials and data in plaintext.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-apt-remove-telnet",
+          "name": "Remove telnet Package",
+          "command": "apt-get purge -y telnet telnetd inetutils-telnet inetutils-telnetd || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-remove-rsh",
+      "name": "Remove RSH Client",
+      "description": "Removes the rsh client which provides unencrypted remote shell access.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-apt-remove-rsh",
+          "name": "Remove rsh-client Package",
+          "command": "apt-get purge -y rsh-client rsh-redone-client rsh-server rsh-redone-server || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-remove-talk",
+      "name": "Remove Talk Client",
+      "description": "Removes the talk and talkd packages which are insecure legacy communication tools.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-apt-remove-talk",
+          "name": "Remove talk Package",
+          "command": "apt-get purge -y talk talkd inetutils-talk inetutils-talkd || true",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

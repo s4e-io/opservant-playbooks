@@ -1,0 +1,37 @@
+{
+  "slug": "windows-sync-time",
+  "name": "Force Time Synchronization",
+  "description": "Forces Windows to resynchronize its time with the configured NTP server using w32tm.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 30,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "maintenance",
+    "time"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-w32tm-resync",
+      "name": "Resynchronize Time",
+      "description": "Tells the Windows Time service to clock-sync immediately.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-run-w32tm",
+          "name": "Execute w32tm /resync",
+          "command": "w32tm /resync /nowait",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

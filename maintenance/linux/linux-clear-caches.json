@@ -1,0 +1,75 @@
+{
+  "slug": "linux-clear-caches",
+  "name": "Clear System Caches",
+  "description": "Frees up memory and disk space by clearing package manager caches, temporary files, and dropping RAM caches.",
+  "risk_level": "low",
+  "risk_score": 3,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "maintenance",
+    "cleanup"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-drop-ram-cache",
+      "name": "Drop RAM Caches",
+      "description": "Frees up pagecache, dentries, and inodes.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-drop-caches",
+          "name": "Execute drop_caches",
+          "command": "sync; echo 3 > /proc/sys/vm/drop_caches",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-apt-clean",
+      "name": "Clear APT Cache",
+      "description": "Clears out the local repository of retrieved package files.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-apt-clean-cmd",
+          "name": "Run apt-get clean",
+          "command": "if command -v apt-get >/dev/null 2>&1; then apt-get clean; else echo 'apt-get not found, skipping'; fi",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-yum-clean",
+      "name": "Clear YUM/DNF Cache",
+      "description": "Clears out cached package data for RPM-based systems.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-yum-clean-cmd",
+          "name": "Run yum/dnf clean all",
+          "command": "if command -v dnf >/dev/null 2>&1; then dnf clean all; elif command -v yum >/dev/null 2>&1; then yum clean all; else echo 'yum/dnf not found, skipping'; fi",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

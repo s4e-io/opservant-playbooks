@@ -1,0 +1,1103 @@
+{
+  "slug": "macos-user-group-info",
+  "name": "macOS User and Group Information Collection",
+  "description": "Comprehensive user and group information gathering for macOS systems",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 300,
+  "supported_os": [
+    "macos",
+    "darwin"
+  ],
+  "target_tags": [
+    "users",
+    "groups",
+    "security"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-basic",
+      "name": "Basic User Information",
+      "description": "Collect basic user account information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-current",
+          "name": "Current user",
+          "description": "Current user",
+          "command": "whoami",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-current-id",
+          "name": "Current user ID and groups",
+          "description": "Current user ID and groups",
+          "command": "id",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-list-local-s",
+          "name": "List local users",
+          "description": "List local users",
+          "command": "dscl . -list /Users | grep -v '^_' | head -30",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-count-s",
+          "name": "Count users",
+          "description": "Count users",
+          "command": "dscl . -list /Users | wc -l",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-human-s",
+          "name": "Human users (UID >= 500)",
+          "description": "Human users (UID >= 500)",
+          "command": "dscl . -list /Users UniqueID | awk '$2 >= 500 && $2 < 65534'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-system-s",
+          "name": "System users (UID < 500)",
+          "description": "System users (UID < 500)",
+          "command": "dscl . -list /Users UniqueID | awk '$2 < 500' | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-detailed",
+      "name": "Detailed User Information",
+      "description": "Gather detailed information about user accounts",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-shells",
+          "name": "User shells",
+          "description": "User shells",
+          "command": "dscl . -list /Users UserShell | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-home-dirs",
+          "name": "User home directories",
+          "description": "User home directories",
+          "command": "dscl . -list /Users NFSHomeDirectory | grep -v '^_' | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-home-dir-sizes",
+          "name": "Home directory sizes",
+          "description": "Home directory sizes",
+          "command": "du -sh /Users/* 2>/dev/null | grep -v Shared | head -10",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 120,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-real-names",
+          "name": "User real names",
+          "description": "User real names",
+          "command": "dscl . -list /Users RealName | grep -v '^_' | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-creation-dates",
+          "name": "User creation dates",
+          "description": "User creation dates",
+          "command": "for u in $(dscl . -list /Users | grep -v '^_' | head -5); do echo \"$u: $(stat -f '%SB' /Users/$u 2>/dev/null || echo unknown)\"; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-basic-1",
+      "name": "Basic Group Information",
+      "description": "Collect basic group information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-list-all-s",
+          "name": "List all groups",
+          "description": "List all groups",
+          "command": "dscl . -list /Groups | head -30",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-count-s-1",
+          "name": "Count groups",
+          "description": "Count groups",
+          "command": "dscl . -list /Groups | wc -l",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-s-with-gids",
+          "name": "Groups with GIDs",
+          "description": "Groups with GIDs",
+          "command": "dscl . -list /Groups PrimaryGroupID | head -30",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-primary-s",
+          "name": "User primary groups",
+          "description": "User primary groups",
+          "command": "for u in $(dscl . -list /Users | grep -v '^_' | head -5); do echo \"$u: $(dscl . -read /Users/$u PrimaryGroupID 2>/dev/null | awk '{print $2}')\"; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-admin-sudo",
+      "name": "Admin Users and Sudo Access",
+      "description": "Identify admin users and sudo privileges",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-admin-members",
+          "name": "Admin group members",
+          "description": "Admin group members",
+          "command": "dscl . -read /Groups/admin GroupMembership 2>/dev/null || echo 'No admin group'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-sudo-config",
+          "name": "Sudo configuration",
+          "description": "Sudo configuration",
+          "command": "cat /etc/sudoers 2>/dev/null | grep -v '^#' | grep -v '^$' || echo 'No permissions'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-sudoers-d-files",
+          "name": "Sudoers.d files",
+          "description": "Sudoers.d files",
+          "command": "ls -la /etc/sudoers.d/ 2>/dev/null && cat /etc/sudoers.d/* 2>/dev/null | grep -v '^#' || echo 'No sudoers.d'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-current-sudo",
+          "name": "Current user sudo privileges",
+          "description": "Current user sudo privileges",
+          "command": "sudo -l 2>/dev/null || echo 'No sudo or not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-login-history",
+      "name": "Login History and Activity",
+      "description": "User login history and current sessions",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-logged-in-s",
+          "name": "Currently logged in users",
+          "description": "Currently logged in users",
+          "command": "who",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-activity",
+          "name": "Detailed user activity",
+          "description": "Detailed user activity",
+          "command": "w",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-login-history",
+          "name": "Recent login history",
+          "description": "Recent login history",
+          "command": "last | head -30",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-console",
+          "name": "Console user",
+          "description": "Console user",
+          "command": "stat -f%Su /dev/console 2>/dev/null || echo 'No console user'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-fast-switching",
+          "name": "Fast user switching users",
+          "description": "Fast user switching users",
+          "command": "ps aux | grep loginwindow | grep -v grep | awk '{print $1}' | sort -u",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-ssh-config",
+      "name": "SSH Keys and Configuration",
+      "description": "SSH configuration and authorized keys",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-ssh-server-config",
+          "name": "SSH server config",
+          "description": "SSH server config",
+          "command": "cat /etc/ssh/sshd_config 2>/dev/null | grep -v '^#' | grep -v '^$' || echo 'No SSH config'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-ssh-service-status",
+          "name": "SSH service status",
+          "description": "SSH service status",
+          "command": "launchctl list | grep ssh || echo 'SSH not running'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-ssh-keys",
+          "name": "User SSH keys",
+          "description": "User SSH keys",
+          "command": "for u in $(dscl . -list /Users | grep -v '^_' | head -5); do home=$(dscl . -read /Users/$u NFSHomeDirectory 2>/dev/null | awk '{print $2}'); if [ -f \"$home/.ssh/authorized_keys\" ]; then echo \"$u: $(wc -l < $home/.ssh/authorized_keys 2>/dev/null) keys\"; fi; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-security",
+      "name": "macOS Security Features",
+      "description": "FileVault, Gatekeeper, SIP, Secure Token",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-filevault-status",
+          "name": "FileVault status",
+          "description": "FileVault status",
+          "command": "fdesetup status 2>/dev/null || echo 'FileVault status unavailable'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-gatekeeper-status",
+          "name": "Gatekeeper status",
+          "description": "Gatekeeper status",
+          "command": "spctl --status 2>/dev/null || echo 'Gatekeeper status unavailable'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-sip-status",
+          "name": "SIP status",
+          "description": "SIP status",
+          "command": "csrutil status 2>/dev/null || echo 'SIP status unavailable'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-secure-token-s",
+          "name": "Secure Token users",
+          "description": "Secure Token users",
+          "command": "sysadminctl -secureTokenStatus $(whoami) 2>/dev/null || echo 'Secure Token check unavailable'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-firewall-status",
+          "name": "Firewall status",
+          "description": "Firewall status",
+          "command": "/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate 2>/dev/null || echo 'Firewall status unavailable'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-keychain",
+      "name": "macOS Keychain Information",
+      "description": "Keychain and certificate information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-keychains-list",
+          "name": "List keychains",
+          "description": "List keychains",
+          "command": "security list-keychains 2>/dev/null || echo 'Cannot list keychains'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-default-keychain",
+          "name": "Default keychain",
+          "description": "Default keychain",
+          "command": "security default-keychain 2>/dev/null || echo 'Cannot get default keychain'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-keychain",
+          "name": "Keychain info",
+          "description": "Keychain info",
+          "command": "security show-keychain-info 2>/dev/null || echo 'Cannot show keychain info'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-keychain-settings",
+          "name": "Certificate count",
+          "description": "Certificate count",
+          "command": "security find-certificate -a 2>/dev/null | grep -c 'labl' || echo '0'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-advanced-security",
+      "name": "Advanced User Security Analysis",
+      "description": "UID/GID conflicts, orphaned files, failed logins",
+      "timeout_seconds": 120,
+      "actions": [
+        {
+          "slug": "macos-password-hashes",
+          "name": "Duplicate UIDs",
+          "description": "Duplicate UIDs",
+          "command": "dscl . -list /Users UniqueID | awk '{print $2}' | sort | uniq -d | while read uid; do echo \"UID $uid:\"; dscl . -list /Users UniqueID | awk -v uid=$uid '$2 == uid {print \"  \" $1}'; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-shadow-hash-data",
+          "name": "Orphaned files in /Users",
+          "description": "Orphaned files in /Users",
+          "command": "find /Users -maxdepth 2 -type f -user $(dscl . -list /Users UniqueID | awk '$2 >= 500' | head -1 | awk '{print $2}') 2>/dev/null | head -20 || echo 'No orphaned files found'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-authentication-authority",
+          "name": "Failed SSH attempts",
+          "description": "Failed SSH attempts",
+          "command": "grep 'Failed password' /var/log/system.log 2>/dev/null | tail -20 || echo 'No failed SSH logs'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-picture",
+          "name": "Sudo usage logs",
+          "description": "Sudo usage logs",
+          "command": "grep 'sudo:' /var/log/system.log 2>/dev/null | tail -20 || echo 'No sudo logs'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-hints",
+          "name": "Password policy",
+          "description": "Password policy",
+          "command": "pwpolicy -getaccountpolicies 2>/dev/null || echo 'Password policy unavailable'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-directory-services",
+      "name": "Directory Services and Network Users",
+      "description": "Active Directory, LDAP, and network user information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-directory-services-status",
+          "name": "Directory service status",
+          "description": "Directory service status",
+          "command": "dscacheutil -q user | head -30 || echo 'Cannot query directory'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-s",
+          "name": "AD binding status",
+          "description": "AD binding status",
+          "command": "dsconfigad -show 2>/dev/null || echo 'Not bound to Active Directory'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-od-mount-points",
+          "name": "LDAP configuration",
+          "description": "LDAP configuration",
+          "command": "cat /Library/Preferences/OpenDirectory/Configurations/LDAPv3.plist 2>/dev/null || echo 'No LDAP config'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-ldap-config",
+          "name": "Network user detection",
+          "description": "Network user detection",
+          "command": "dscl . -list /Users AuthenticationAuthority | grep -i 'local' | wc -l",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-password-policies",
+      "name": "Password and Account Policies",
+      "description": "Password policies, account status, and authentication settings",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-global-password-policy",
+          "name": "Global password policy",
+          "description": "Global password policy",
+          "command": "pwpolicy -getaccountpolicies 2>/dev/null || echo 'Password policy unavailable'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-password-policies",
+          "name": "User password policy details",
+          "description": "User password policy details",
+          "command": "for u in $(dscl . -list /Users | grep -v '^_' | head -5); do echo \"=== $u ===\"&& pwpolicy -u $u -getpolicy 2>/dev/null || echo 'No policy'; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-account-policies",
+          "name": "Account lockout settings",
+          "description": "Account lockout settings",
+          "command": "pwpolicy -getaccountpolicies 2>/dev/null | grep -i 'policyAttributeMaximumFailedAuthentications\\|policyAttributeMinutesUntilFailedAuthenticationReset' || echo 'Lockout policy not found'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-pw-min-length",
+          "name": "User authentication authority",
+          "description": "User authentication authority",
+          "command": "dscl . -list /Users AuthenticationAuthority | grep -v '^_' | head -10",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-pw-max-age",
+          "name": "Password hints",
+          "description": "Password hints",
+          "command": "for u in $(dscl . -list /Users | grep -v '^_' | head -5); do hint=$(dscl . -read /Users/$u AuthenticationHint 2>/dev/null | tail -1); if [ -n \"$hint\" ]; then echo \"$u: $hint\"; fi; done || echo 'No password hints'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-membership-details",
+      "name": "Group Membership Details",
+      "description": "Detailed group membership and secondary groups analysis",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-all-memberships",
+          "name": "All groups for each human user",
+          "description": "All groups for each human user",
+          "command": "for u in $(dscl . -list /Users UniqueID | awk '$2 >= 500 && $2 < 65534' | awk '{print $1}' | head -10); do echo \"$u: $(id -Gn $u 2>/dev/null || echo 'unknown')\"; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-nested-s",
+          "name": "Group members for major groups",
+          "description": "Group members for major groups",
+          "command": "for g in admin staff everyone wheel _appstore _lpadmin; do echo \"=== $g ===\"&& dscl . -read /Groups/$g GroupMembership 2>/dev/null | tail -1 || echo 'No members'; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-wheel",
+          "name": "Secondary groups for users",
+          "description": "Secondary groups for users",
+          "command": "for u in $(dscl . -list /Users | grep -v '^_' | head -5); do echo \"$u: $(id -G $u 2>/dev/null | wc -w | tr -d ' ') groups\"; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-staff",
+          "name": "Empty groups",
+          "description": "Empty groups",
+          "command": "for g in $(dscl . -list /Groups | head -20); do members=$(dscl . -read /Groups/$g GroupMembership 2>/dev/null | tail -1); if [ -z \"$members\" ] || [ \"$members\" = \"GroupMembership:\" ]; then echo \"$g: empty\"; fi; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-limits",
+      "name": "User Limits and Resource Quotas",
+      "description": "System resource limits and quotas for users",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-ulimit-all",
+          "name": "Current user ulimit settings",
+          "description": "Current user ulimit settings",
+          "command": "ulimit -a",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-max-files",
+          "name": "System-wide limits via launchctl",
+          "description": "System-wide limits via launchctl",
+          "command": "launchctl limit",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-max-es",
+          "name": "Open files limit",
+          "description": "Open files limit",
+          "command": "ulimit -n",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-core-file-size",
+          "name": "Process limit",
+          "description": "Process limit",
+          "command": "ulimit -u",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-launchctl-limits",
+          "name": "Disk quotas status",
+          "description": "Disk quotas status",
+          "command": "quota -v 2>/dev/null || echo 'Quotas not enabled or not available'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-environment",
+      "name": "User Environment and Shell Configuration",
+      "description": "Shell configurations and user environment settings",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-shell-profiles",
+          "name": "Available shells",
+          "description": "Available shells",
+          "command": "cat /etc/shells",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-bash-profiles",
+          "name": "User shell profiles existence",
+          "description": "User shell profiles existence",
+          "command": "for u in $(dscl . -list /Users | grep -v '^_' | head -3); do home=$(dscl . -read /Users/$u NFSHomeDirectory 2>/dev/null | awk '{print $2}'); echo \"=== $u ===\"&& ls -la $home/.{bash_profile,bashrc,zshrc,profile,zprofile} 2>/dev/null | awk '{print $NF}' || echo 'No profiles'; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-zsh-profiles",
+          "name": "Current user PATH",
+          "description": "Current user PATH",
+          "command": "echo $PATH",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-environment-variables",
+          "name": "Default shell from system",
+          "description": "Default shell from system",
+          "command": "dscl . -read /Users/$(whoami) UserShell",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-path-variable",
+          "name": "Environment variables count",
+          "description": "Environment variables count",
+          "command": "env | wc -l",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-es",
+      "name": "User Processes and Services",
+      "description": "User-specific processes, services, and scheduled tasks",
+      "timeout_seconds": 90,
+      "actions": [
+        {
+          "slug": "macos-es",
+          "name": "Process count by user",
+          "description": "Process count by user",
+          "command": "ps aux | awk 'NR>1 {print $1}' | sort | uniq -c | sort -rn | head -15",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-launchagents",
+          "name": "User LaunchAgents",
+          "description": "User LaunchAgents",
+          "command": "for u in $(dscl . -list /Users | grep -v '^_' | head -3); do home=$(dscl . -read /Users/$u NFSHomeDirectory 2>/dev/null | awk '{print $2}'); echo \"=== $u ===\"&& ls -1 $home/Library/LaunchAgents/*.plist 2>/dev/null | head -5 || echo 'No LaunchAgents'; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-launchdaemons",
+          "name": "Current user cron jobs",
+          "description": "Current user cron jobs",
+          "command": "crontab -l 2>/dev/null || echo 'No crontab for current user'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-loginitems",
+          "name": "User-specific processes",
+          "description": "User-specific processes",
+          "command": "for u in $(dscl . -list /Users | grep -v '^_' | head -3); do echo \"=== $u: $(ps aux | grep -w $u | grep -v grep | wc -l | tr -d ' ') processes ===\"; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-cron-jobs",
+          "name": "At jobs check",
+          "description": "At jobs check",
+          "command": "atq 2>/dev/null || echo 'At jobs not available or empty'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-account-management",
+      "name": "Account Management and Monitoring",
+      "description": "Account changes, monitoring, and PAM configuration",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-disabled-accounts",
+          "name": "Recent account-related logs",
+          "description": "Recent account-related logs",
+          "command": "grep -E 'sysadminctl|dscl|createhomedir|Created|deleted' /var/log/system.log 2>/dev/null | tail -30 || echo 'No account logs found'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-locked-accounts",
+          "name": "PAM configuration files",
+          "description": "PAM configuration files",
+          "command": "ls -la /etc/pam.d/ | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-expired-accounts",
+          "name": "Authorization database",
+          "description": "Authorization database",
+          "command": "security authorizationdb read system.login.console 2>/dev/null | head -20 || echo 'Cannot read authorization db'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-account-modifications",
+          "name": "User creation time comparison",
+          "description": "User creation time comparison",
+          "command": "for u in $(dscl . -list /Users | grep -v '^_' | head -5); do home=$(dscl . -read /Users/$u NFSHomeDirectory 2>/dev/null | awk '{print $2}'); created=$(stat -f '%SB' $home 2>/dev/null || echo 'unknown'); echo \"$u: $created\"; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "macos-special-accounts-stats",
+      "name": "Special Accounts and User Statistics",
+      "description": "Special accounts, hidden users, and statistical summaries",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-nobody-account",
+          "name": "Guest account status",
+          "description": "Guest account status",
+          "command": "sysadminctl -guestAccount status 2>/dev/null || echo 'Cannot check guest account'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-root-account-status",
+          "name": "Hidden users",
+          "description": "Hidden users",
+          "command": "dscl . -list /Users IsHidden | grep -i 'true' || echo 'No hidden users found'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-guest-account",
+          "name": "User count by shell type",
+          "description": "User count by shell type",
+          "command": "dscl . -list /Users UserShell | awk '{print $2}' | sort | uniq -c | sort -rn",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-sharing-only-accounts",
+          "name": "UID distribution",
+          "description": "UID distribution",
+          "command": "dscl . -list /Users UniqueID | awk '{if ($2<500) print \"System (UID<500)\"; else if ($2<1000) print \"Service (500-999)\"; else print \"Human (UID>=1000)\"}' | sort | uniq -c",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-statistics",
+          "name": "Average home directory size",
+          "description": "Average home directory size",
+          "command": "du -sh /Users/* 2>/dev/null | grep -v Shared | awk '{sum+=$1; count++} END {if (count>0) print \"Average: \" sum/count \" Total users: \" count; else print \"No user directories found\"}'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 60,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-summary",
+          "name": "Shared folders access",
+          "description": "Shared folders access",
+          "command": "ls -la /Users/Shared 2>/dev/null | head -20 || echo 'No shared folder'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

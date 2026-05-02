@@ -1,0 +1,154 @@
+{
+  "slug": "windows-privacy-hardening",
+  "name": "Windows Privacy Hardening",
+  "description": "Hardens Windows 10/11 privacy settings by disabling telemetry data collection, advertising ID tracking, activity history, location tracking, and feedback frequency. Reduces the data Windows sends to Microsoft.",
+  "risk_level": "medium",
+  "risk_score": 3,
+  "timeout_seconds": 90,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "privacy"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-privacy-telemetry",
+      "name": "Minimize Telemetry",
+      "description": "Sets Windows telemetry to Security level (0), the minimum data collection level.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-privacy-set-telemetry-min",
+          "name": "Set Telemetry to Security Level",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection\" /v AllowTelemetry /t REG_DWORD /d 0 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection\" /v AllowTelemetry /t REG_DWORD /d 3 /f",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-privacy-disable-diag-data",
+          "name": "Disable Diagnostic Data",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection\" /v LimitDiagnosticLogCollection /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg delete \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection\" /v LimitDiagnosticLogCollection /f",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-privacy-advertising-id",
+      "name": "Disable Advertising ID",
+      "description": "Disables the per-user advertising identifier used for tracking across apps.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-privacy-disable-ad-id",
+          "name": "Disable Advertising ID",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo\" /v DisabledByGroupPolicy /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo\" /v DisabledByGroupPolicy /t REG_DWORD /d 0 /f",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-privacy-activity-history",
+      "name": "Disable Activity History",
+      "description": "Disables Windows activity history collection and uploading to Microsoft.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-privacy-disable-activity-feed",
+          "name": "Disable Activity Feed",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\" /v EnableActivityFeed /t REG_DWORD /d 0 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\" /v EnableActivityFeed /t REG_DWORD /d 1 /f",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-privacy-disable-activity-publish",
+          "name": "Disable Activity Publishing",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\" /v PublishUserActivities /t REG_DWORD /d 0 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\" /v PublishUserActivities /t REG_DWORD /d 1 /f",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-privacy-disable-activity-upload",
+          "name": "Disable Activity Upload",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\" /v UploadUserActivities /t REG_DWORD /d 0 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\" /v UploadUserActivities /t REG_DWORD /d 1 /f",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-privacy-location",
+      "name": "Disable Location Tracking",
+      "description": "Disables the Windows location service and location tracking.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-privacy-disable-location",
+          "name": "Disable Location Service",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors\" /v DisableLocation /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors\" /v DisableLocation /t REG_DWORD /d 0 /f",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-privacy-feedback",
+      "name": "Disable Feedback Notifications",
+      "description": "Sets feedback frequency to Never to prevent Windows from requesting user feedback.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-privacy-disable-feedback",
+          "name": "Set Feedback Frequency to Never",
+          "command": "reg add \"HKCU\\SOFTWARE\\Microsoft\\Siuf\\Rules\" /v NumberOfSIUFInPeriod /t REG_DWORD /d 0 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg delete \"HKCU\\SOFTWARE\\Microsoft\\Siuf\\Rules\" /v NumberOfSIUFInPeriod /f",
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

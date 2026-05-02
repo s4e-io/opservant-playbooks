@@ -1,0 +1,78 @@
+{
+  "slug": "linux-disable-rare-protocols",
+  "name": "Disable Uncommon Network Protocols",
+  "description": "Disables uncommon network protocols like DCCP, SCTP, and RDS using modprobe to reduce attack surface.",
+  "risk_level": "medium",
+  "risk_score": 5,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "configuration",
+    "kernel"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-disable-dccp",
+      "name": "Disable DCCP",
+      "description": "Prevents DCCP module from loading.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-modprobe-dccp",
+          "name": "echo install dccp /bin/true",
+          "command": "echo 'install dccp /bin/true' > /etc/modprobe.d/dccp.conf",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "rm -f /etc/modprobe.d/dccp.conf",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-disable-sctp",
+      "name": "Disable SCTP",
+      "description": "Prevents SCTP module from loading.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-modprobe-sctp",
+          "name": "echo install sctp /bin/true",
+          "command": "echo 'install sctp /bin/true' > /etc/modprobe.d/sctp.conf",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "rm -f /etc/modprobe.d/sctp.conf",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-disable-rds",
+      "name": "Disable RDS",
+      "description": "Prevents RDS module from loading.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-modprobe-rds",
+          "name": "echo install rds /bin/true",
+          "command": "echo 'install rds /bin/true' > /etc/modprobe.d/rds.conf",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "rm -f /etc/modprobe.d/rds.conf",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

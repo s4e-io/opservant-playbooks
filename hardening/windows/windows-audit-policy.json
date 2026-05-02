@@ -1,0 +1,185 @@
+{
+  "slug": "windows-audit-policy",
+  "name": "Configure Windows Audit Policy",
+  "description": "Configures advanced Windows audit policies to enable comprehensive security event logging including logon/logoff events, privilege use, process creation, policy changes, and account management activities.",
+  "risk_level": "medium",
+  "risk_score": 3,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "audit"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-audit-logon",
+      "name": "Audit Logon Events",
+      "description": "Enables auditing of both successful and failed logon/logoff events.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-audit-logon-success-fail",
+          "name": "Audit Logon Success and Failure",
+          "command": "auditpol /set /subcategory:\"Logon\" /success:enable /failure:enable",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "auditpol /set /subcategory:\"Logon\" /success:disable /failure:disable",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-audit-logoff",
+          "name": "Audit Logoff Events",
+          "command": "auditpol /set /subcategory:\"Logoff\" /success:enable",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "auditpol /set /subcategory:\"Logoff\" /success:disable",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-audit-privilege-use",
+      "name": "Audit Privilege Use",
+      "description": "Enables auditing of sensitive and non-sensitive privilege use.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-audit-sensitive-priv",
+          "name": "Audit Sensitive Privilege Use",
+          "command": "auditpol /set /subcategory:\"Sensitive Privilege Use\" /success:enable /failure:enable",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "auditpol /set /subcategory:\"Sensitive Privilege Use\" /success:disable /failure:disable",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-audit-process",
+      "name": "Audit Process Creation",
+      "description": "Enables auditing of process creation events for detecting malicious process launches.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-audit-process-creation",
+          "name": "Audit Process Creation",
+          "command": "auditpol /set /subcategory:\"Process Creation\" /success:enable /failure:enable",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "auditpol /set /subcategory:\"Process Creation\" /success:disable /failure:disable",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-audit-cmdline-logging",
+          "name": "Enable Command Line in Process Events",
+          "command": "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit\" /v ProcessCreationIncludeCmdLine_Enabled /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit\" /v ProcessCreationIncludeCmdLine_Enabled /t REG_DWORD /d 0 /f",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-audit-policy-change",
+      "name": "Audit Policy Changes",
+      "description": "Enables auditing of security policy changes and authentication policy changes.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-audit-policy-change",
+          "name": "Audit Policy Change Events",
+          "command": "auditpol /set /subcategory:\"Audit Policy Change\" /success:enable /failure:enable",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "auditpol /set /subcategory:\"Audit Policy Change\" /success:disable /failure:disable",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-audit-auth-policy-change",
+          "name": "Audit Authentication Policy Change",
+          "command": "auditpol /set /subcategory:\"Authentication Policy Change\" /success:enable",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "auditpol /set /subcategory:\"Authentication Policy Change\" /success:disable",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-audit-account-mgmt",
+      "name": "Audit Account Management",
+      "description": "Enables auditing of user and security group account management events.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-audit-user-account-mgmt",
+          "name": "Audit User Account Management",
+          "command": "auditpol /set /subcategory:\"User Account Management\" /success:enable /failure:enable",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "auditpol /set /subcategory:\"User Account Management\" /success:disable /failure:disable",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-audit-security-group-mgmt",
+          "name": "Audit Security Group Management",
+          "command": "auditpol /set /subcategory:\"Security Group Management\" /success:enable /failure:enable",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "auditpol /set /subcategory:\"Security Group Management\" /success:disable /failure:disable",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-audit-verify",
+      "name": "Verify Audit Policy",
+      "description": "Displays current audit policy configuration.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-audit-show-policy",
+          "name": "Show Current Audit Policy",
+          "command": "auditpol /get /category:*",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "slug": "linux-login-banner",
+  "name": "Set Login Warning Banner",
+  "description": "Configures login warning banners on /etc/issue, /etc/issue.net, and /etc/motd to display a legal notice to users before and after authentication, which is a compliance requirement for many security standards.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "hardening",
+    "banner"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-set-issue-banner",
+      "name": "Set Pre-Login Banner",
+      "description": "Sets the pre-authentication warning banner displayed on local and remote login prompts.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-write-etc-issue",
+          "name": "Write /etc/issue",
+          "command": "printf '**WARNING** This system is for authorized use only. All activity is monitored and logged. Unauthorized access is prohibited and will be prosecuted.\\n' > /etc/issue",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-write-etc-issue-network",
+          "name": "Write /etc/issue.net",
+          "command": "printf '**WARNING** This system is for authorized use only. All activity is monitored and logged. Unauthorized access is prohibited and will be prosecuted.\\n' > /etc/issue.net",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-enable-ssh-banner",
+      "name": "Enable SSH Banner",
+      "description": "Configures SSHD to display the /etc/issue.net banner before authentication.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-ssh-set-banner",
+          "name": "Set SSH Banner Path",
+          "command": "sed -i 's/^#*Banner.*/Banner \\/etc\\/issue.net/' /etc/ssh/sshd_config",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-restart-ssh-banner",
+      "name": "Restart SSH for Banner",
+      "description": "Restarts SSH to apply the banner configuration.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-restart-ssh-for-banner",
+          "name": "Restart SSH Service",
+          "command": "systemctl restart sshd || systemctl restart ssh",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

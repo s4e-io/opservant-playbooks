@@ -1,0 +1,48 @@
+{
+  "slug": "windows-clear-event-logs",
+  "name": "Clear Bloated Event Logs",
+  "description": "Forcefully clears the Windows Application and System event logs to rescue a machine where C: drive has hit 0 bytes.",
+  "risk_level": "high",
+  "risk_score": 8,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "maintenance",
+    "critical"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-wevtutil-clear",
+      "name": "Clear Event Logs",
+      "description": "Uses wevtutil to clear the Application and System logs.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-clear-app-log",
+          "name": "Clear Application Log",
+          "command": "wevtutil cl Application",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-clear-sys-log",
+          "name": "Clear System Log",
+          "command": "wevtutil cl System",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

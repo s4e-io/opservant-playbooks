@@ -1,0 +1,56 @@
+{
+  "slug": "linux-monitor-zombie-procs",
+  "name": "Monitor Zombie Processes",
+  "description": "Monitors and reports on zombie (defunct) processes without killing them. Provides detailed information about zombie count, parent processes, and recommendations for remediation.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 30,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "maintenance",
+    "monitoring"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-check-zombies",
+      "name": "Check for Zombie Processes",
+      "description": "Scans for zombie processes and reports details about them.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-count-zombies",
+          "name": "Count zombie processes",
+          "command": "zombie_count=$(ps -A -ostat | grep -c '^[Zz]'); echo \"Total zombies: $zombie_count\"; if [ $zombie_count -eq 0 ]; then echo 'STATUS: OK - No zombie processes found'; exit 0; fi; echo \"STATUS: WARNING - Found $zombie_count zombie process(es)\"; echo ''; echo 'Zombie details:'; ps -A -ostat,ppid,pid,cmd | grep -e '^[Zz]' | head -20; echo ''; echo 'Parent process details:'; for ppid in $(ps -A -ostat,ppid | awk '/[zZ]/ && !a[$2]++ {print $2}'); do echo \"Parent PID $ppid:\"; ps -p $ppid -o pid,ppid,user,cmd 2>/dev/null || echo '  (parent no longer exists)'; done",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-zombie-threshold-check",
+      "name": "Check Zombie Threshold",
+      "description": "Alerts if zombie count exceeds safe threshold.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-threshold-alert",
+          "name": "Check against threshold",
+          "command": "zombie_count=$(ps -A -ostat | grep -c '^[Zz]'); threshold=50; if [ $zombie_count -gt $threshold ]; then echo \"CRITICAL: Zombie count ($zombie_count) exceeds threshold ($threshold)\"; echo 'Recommended action: Investigate parent processes and consider manual intervention'; exit 1; elif [ $zombie_count -gt 10 ]; then echo \"WARNING: Elevated zombie count ($zombie_count). Monitor closely.\"; else echo \"OK: Zombie count ($zombie_count) within acceptable range\"; fi",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

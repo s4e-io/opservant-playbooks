@@ -1,0 +1,38 @@
+{
+  "slug": "windows-set-ps-exec-policy",
+  "name": "Set PowerShell Execution Policy",
+  "description": "Secures PowerShell by setting the execution policy to RemoteSigned, requiring downloaded scripts to be signed by a trusted publisher.",
+  "risk_level": "medium",
+  "risk_score": 6,
+  "timeout_seconds": 30,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "configuration",
+    "powershell"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-set-executionpolicy",
+      "name": "Set RemoteSigned Execution Policy",
+      "description": "Changes the machine-wide PowerShell execution policy.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-ps-set-exec-policy",
+          "name": "Set-ExecutionPolicy",
+          "command": "powershell -Command \"Set-ExecutionPolicy RemoteSigned -Scope LocalMachine -Force\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "rollback_command": "powershell -Command \"Set-ExecutionPolicy Unrestricted -Scope LocalMachine -Force\"",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

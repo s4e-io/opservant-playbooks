@@ -1,0 +1,627 @@
+{
+  "slug": "macos-process-list",
+  "name": "macOS Process Information Collection",
+  "description": "Comprehensive process information gathering for macOS systems including process lists, performance metrics, security analysis, network connections, file descriptors, resource usage, and process relationships",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 300,
+  "supported_os": [
+    "macos",
+    "darwin"
+  ],
+  "target_tags": [
+    "macos",
+    "processes",
+    "performance"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-process-basic-collection",
+      "name": "Basic Process Information Collection",
+      "description": "Collect fundamental process information using ps commands in multiple formats",
+      "timeout_seconds": 45,
+      "actions": [
+        {
+          "slug": "macos-process-ps-auxww",
+          "name": "Detailed Process List (auxww)",
+          "description": "Collect detailed process list with full command lines, user, CPU, memory info",
+          "command": "ps auxww",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-ps-efl",
+          "name": "Extended Process List (efl)",
+          "description": "Collect extended process list with parent PID and long format details",
+          "command": "ps -efl",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-count",
+          "name": "Total Process Count",
+          "description": "Count total number of running processes",
+          "command": "ps aux | wc -l",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-process-performance-metrics",
+      "name": "Process Performance Metrics Collection",
+      "description": "Collect CPU, memory, and resource usage statistics for processes",
+      "timeout_seconds": 45,
+      "actions": [
+        {
+          "slug": "macos-process-top-es",
+          "name": "Top CPU Consumers",
+          "description": "List top 20 processes by CPU usage",
+          "command": "ps aux | sort -k3 -r | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-top-memory-es",
+          "name": "Top Memory Consumers",
+          "description": "List top 20 processes by memory usage",
+          "command": "ps aux | sort -k4 -r | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-count-by",
+          "name": "Process Count by User",
+          "description": "Count processes grouped by user (sorted by count)",
+          "command": "ps aux | awk '{print $1}' | sort | uniq -c | sort -rn",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-count-by-state",
+          "name": "Process Count by State",
+          "description": "Count processes grouped by state (running, sleeping, etc.)",
+          "command": "ps ax -o state | sort | uniq -c",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-process-file-descriptor-collection",
+      "name": "File Descriptor and Open Files Collection",
+      "description": "Collect open files, file descriptors, and related information using lsof",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-process-lsof-n",
+          "name": "Open Files List (lsof -n)",
+          "description": "Collect all open files without DNS resolution",
+          "command": "lsof -n",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-lsof-n-p-admin",
+          "name": "All Open Files (Admin)",
+          "description": "Collect all open files with admin privileges",
+          "command": "lsof -n -P",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "requires_admin": true
+        },
+        {
+          "slug": "macos-process-fd-count-by",
+          "name": "File Descriptor Count by Process",
+          "description": "Count open file descriptors grouped by process (top 20)",
+          "command": "lsof -n | awk 'NR>1 {print $1}' | sort | uniq -c | sort -rn | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-open-files-by-type",
+          "name": "Open Files by Type",
+          "description": "Count open files grouped by type (REG, DIR, CHR, etc.)",
+          "command": "lsof -n | awk 'NR>1 {print $5}' | sort | uniq -c | sort -rn",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-ipv4-sockets",
+          "name": "IPv4 Network Sockets",
+          "description": "List all IPv4 network sockets",
+          "command": "lsof -i4 -n -P",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-ipv6-sockets",
+          "name": "IPv6 Network Sockets",
+          "description": "List all IPv6 network sockets",
+          "command": "lsof -i6 -n -P",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-process-tree-relationships",
+      "name": "Process Tree and Relationships Collection",
+      "description": "Collect process hierarchy, parent-child relationships, and session information",
+      "timeout_seconds": 45,
+      "actions": [
+        {
+          "slug": "macos-process-ps-tree-extended",
+          "name": "Process Tree (Extended)",
+          "description": "Collect process tree with PID, PPID, PGID, session, user, CPU, memory, and command",
+          "command": "ps -axo pid,ppid,pgid,sess,uid,user,%cpu,%mem,command",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-orphaned-es",
+          "name": "Orphaned Processes",
+          "description": "List processes with PPID=1 (orphaned, adopted by launchd)",
+          "command": "ps -axo pid,ppid,command | awk '$2==1 && $1!=1'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-s",
+          "name": "Process Groups",
+          "description": "List process groups (PGID) with associated processes",
+          "command": "ps -axo pgid,pid,command | sort -n | head -50",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-session-leaders",
+          "name": "Session Leaders",
+          "description": "List session leader processes (where SID == PID)",
+          "command": "ps -axo sess,pid,command | awk '$1==$2' | head -30",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-process-connections",
+      "name": "Network Connection and Port Information",
+      "description": "Collect detailed network connection information, protocols, and port usage",
+      "timeout_seconds": 45,
+      "actions": [
+        {
+          "slug": "macos-process-all-connections",
+          "name": "All Network Connections",
+          "description": "List all network connections with ports (no DNS, no port translation)",
+          "command": "lsof -i -n -P",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-tcp-connections",
+          "name": "TCP Connections",
+          "description": "List only TCP network connections",
+          "command": "lsof -i TCP -n -P",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-udp-connections",
+          "name": "UDP Connections",
+          "description": "List only UDP network connections",
+          "command": "lsof -i UDP -n -P",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-listening-ports",
+          "name": "Listening Ports",
+          "description": "List all processes with LISTEN state sockets",
+          "command": "lsof -i -n -P | grep LISTEN",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-established-connections",
+          "name": "Established Connections",
+          "description": "List all ESTABLISHED network connections",
+          "command": "lsof -i -n -P | grep ESTABLISHED",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 60,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-es-by-port-count",
+          "name": "Processes by Port Count",
+          "description": "Count network connections by process name (top 10)",
+          "command": "lsof -i -n -P | awk 'NR>1 {print $1}' | sort | uniq -c | sort -rn | head -10",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-connections-by-protocol",
+          "name": "Connections by Protocol",
+          "description": "Count network connections grouped by protocol (TCP/UDP)",
+          "command": "lsof -i -n -P | awk 'NR>1 {print $8}' | grep -E 'TCP|UDP' | sort | uniq -c",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-process-binary-security-analysis",
+      "name": "Binary Security and Hash Analysis",
+      "description": "Collect binary hashes, code signatures, and security metadata for running processes",
+      "timeout_seconds": 90,
+      "actions": [
+        {
+          "slug": "macos-process-top-hashes",
+          "name": "Top Process Binary Hashes",
+          "description": "Collect SHA256 hashes for top 10 process binaries",
+          "command": "ps -axo command | head -10 | awk '{print $1}' | while read binary; do if [ -f \"$binary\" ]; then echo \"Binary: $binary\"; shasum -a 256 \"$binary\" 2>/dev/null || echo \"Hash failed\"; echo \"---\"; fi; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 45,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-top-signatures",
+          "name": "Top Process Code Signatures",
+          "description": "Collect code signing information for top 10 process binaries",
+          "command": "ps -axo command | head -10 | awk '{print $1}' | while read binary; do if [ -f \"$binary\" ]; then echo \"Binary: $binary\"; codesign -dv \"$binary\" 2>&1 | head -5; echo \"---\"; fi; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 45,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-binary-metadata",
+          "name": "Binary Type and Metadata",
+          "description": "Collect binary type and architecture information for top 5 processes",
+          "command": "ps -axo command | head -5 | awk '{print $1}' | while read binary; do if [ -f \"$binary\" ]; then echo \"Binary: $binary\"; file \"$binary\" 2>/dev/null || echo \"File type detection failed\"; echo \"---\"; fi; done",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-process-resource-limits",
+      "name": "Process Resource Limits and Quotas",
+      "description": "Collect system-wide process limits, quotas, and resource constraints",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "macos-process-system-limits",
+          "name": "System Process Limits",
+          "description": "Get system-wide maximum process limits",
+          "command": "sysctl kern.maxproc kern.maxprocperuid",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-file-descriptor-limits",
+          "name": "File Descriptor Limits",
+          "description": "Get current file descriptor limits for the shell",
+          "command": "ulimit -n",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-priority-distribution",
+          "name": "Process Priority Distribution",
+          "description": "Show priority and nice values for top 20 processes",
+          "command": "ps -axo pri,nice,pid,command | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-nice-value-distribution",
+          "name": "Nice Value Distribution",
+          "description": "Show processes sorted by nice value (scheduling priority)",
+          "command": "ps -axo nice,pid,command | sort -n | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-process-statistics-trends",
+      "name": "Process Statistics and System Trends",
+      "description": "Collect overall system statistics, load averages, and process trends",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "macos-process-system-load-averages",
+          "name": "System Load Averages",
+          "description": "Display system uptime and load averages",
+          "command": "uptime",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-vm-statistics",
+          "name": "Virtual Memory Statistics",
+          "description": "Display VM statistics (page ins, page outs, etc.)",
+          "command": "vm_stat",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-task-thread-counts",
+          "name": "Task and Thread Counts",
+          "description": "Get system-wide task and thread counts from kernel",
+          "command": "sysctl kern.num_taskthreads kern.num_tasks",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-thread-count-total",
+          "name": "Total Thread Count",
+          "description": "Count total threads across all processes",
+          "command": "ps -axM | wc -l",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-zombie-es",
+          "name": "Zombie Processes",
+          "description": "List any zombie processes (state Z)",
+          "command": "ps aux | awk '$8 ~ /Z/ {print}' || echo 'No zombie processes found'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-process-environment-context",
+      "name": "Process Environment and Context Information",
+      "description": "Collect process working directories, terminal attachments, and context",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "macos-process-working-dirs",
+          "name": "Process Working Directories",
+          "description": "List current working directories for processes (top 20)",
+          "command": "lsof -a -d cwd | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-root-dirs",
+          "name": "Process Root Directories",
+          "description": "List root directories for processes (top 20)",
+          "command": "lsof -a -d rtd | head -20",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-terminal-attached-es",
+          "name": "Terminal-Attached Processes",
+          "description": "List processes attached to current terminal",
+          "command": "ps -t || echo 'No terminal processes or command failed'",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-daemon-es",
+          "name": "Background Daemon Processes",
+          "description": "List background processes (no TTY)",
+          "command": "ps -ax | grep -v tty | head -30",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "macos-process-validation-summary",
+      "name": "Collection Validation and Summary",
+      "description": "Validate collected information and provide summary statistics",
+      "timeout_seconds": 20,
+      "actions": [
+        {
+          "slug": "macos-process-total-count",
+          "name": "Total Process Count (Validation)",
+          "description": "Final count of running processes",
+          "command": "ps aux | wc -l",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-unique-names",
+          "name": "Unique Process Names",
+          "description": "Count distinct process names",
+          "command": "ps aux | awk '{print $11}' | sort -u | wc -l",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-system",
+          "name": "System Information",
+          "description": "Display system information (kernel, hostname, arch)",
+          "command": "uname -a",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-process-macos-version",
+          "name": "macOS Version Information",
+          "description": "Display macOS version details",
+          "command": "sw_vers",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

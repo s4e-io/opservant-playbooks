@@ -1,0 +1,1074 @@
+{
+  "slug": "linux-network-info",
+  "name": "Linux Network Information Collection - Comprehensive",
+  "description": "Comprehensive network information gathering for Linux systems including interfaces, routing, DNS, firewall, services, hardware details, and performance metrics. Enhanced version 2.0 with extensive network diagnostics.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 600,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "network",
+    "diagnostics",
+    "linux"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-network-interface-details",
+      "name": "Network Interface Details",
+      "description": "Gather detailed information about all network interfaces",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-ip-addr",
+          "name": "Show all interfaces including inactive",
+          "description": "Show all interfaces including inactive",
+          "command": "ip -s addr show",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-ethtool-interfaces",
+          "name": "Get ethernet interface details",
+          "description": "Get ethernet interface details",
+          "command": "bash -c \"set +e; for iface in \\$(ls /sys/class/net/ 2>/dev/null); do echo \\\"=== \\$iface ===\\\";\n  ethtool \\$iface 2>/dev/null || echo \\\"ethtool not available or not applicable for \\$iface\\\";\ndone; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-nmcli-device-status",
+          "name": "NetworkManager device status",
+          "description": "NetworkManager device status",
+          "command": "nmcli device status 2>/dev/null || echo 'NetworkManager not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-nmcli-connections",
+          "name": "NetworkManager connections",
+          "description": "NetworkManager connections",
+          "command": "nmcli connection show 2>/dev/null || echo 'NetworkManager not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-routing",
+      "name": "Routing Information",
+      "description": "Collect IPv4 and IPv6 routing tables and default gateway information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-ip-route",
+          "name": "Show IPv4 routing table",
+          "description": "Show IPv4 routing table",
+          "command": "ip route show",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-ip-route-ipv6",
+          "name": "Show IPv6 routing table",
+          "description": "Show IPv6 routing table",
+          "command": "ip -6 route show",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-default-gateway",
+          "name": "Get default gateway",
+          "description": "Get default gateway",
+          "command": "ip route | grep default",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-dns-config",
+      "name": "DNS Configuration",
+      "description": "Gather DNS resolver configuration and nameserver information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-resolv-conf",
+          "name": "DNS resolver configuration",
+          "description": "DNS resolver configuration",
+          "command": "cat /etc/resolv.conf",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-resolvectl-status",
+          "name": "SystemD resolved status",
+          "description": "SystemD resolved status",
+          "command": "resolvectl status 2>/dev/null || systemd-resolve --status 2>/dev/null || echo 'resolvectl not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-nmcli-dns",
+          "name": "NetworkManager DNS configuration",
+          "description": "NetworkManager DNS configuration",
+          "command": "nmcli dev show | grep 'IP4.DNS\\|IP6.DNS' 2>/dev/null || echo 'NetworkManager not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-hosts-file",
+          "name": "Local hosts file entries",
+          "description": "Local hosts file entries",
+          "command": "cat /etc/hosts",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-firewall-rules",
+      "name": "Firewall Rules",
+      "description": "Collect firewall configuration and rules",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-iptables-list",
+          "name": "List iptables rules",
+          "description": "List iptables rules",
+          "command": "iptables -L -n -v 2>/dev/null || iptables -L -n -v 2>/dev/null || echo 'iptables not available or no permissions'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-network-ip6tables-list",
+          "name": "List IPv6 iptables rules",
+          "description": "List IPv6 iptables rules",
+          "command": "ip6tables -L -n -v 2>/dev/null || ip6tables -L -n -v 2>/dev/null || echo 'ip6tables not available or no permissions'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-network-firewalld-status",
+          "name": "FirewallD status and zones",
+          "description": "FirewallD status and zones",
+          "command": "firewall-cmd --state 2>/dev/null && firewall-cmd --list-all-zones 2>/dev/null || echo 'FirewallD not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-network-ufw-status",
+          "name": "UFW firewall status",
+          "description": "UFW firewall status",
+          "command": "ufw status verbose 2>/dev/null || ufw status verbose 2>/dev/null || echo 'UFW not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-arp-neighbors",
+      "name": "ARP and Neighbor Cache",
+      "description": "Display ARP cache and IPv6 neighbor discovery information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-ip-neigh",
+          "name": "Show neighbor (ARP) table",
+          "description": "Show neighbor (ARP) table",
+          "command": "ip neigh show",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-ip-neigh-ipv6",
+          "name": "IPv6 neighbor discovery",
+          "description": "IPv6 neighbor discovery",
+          "command": "ip -6 neigh show",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-stats",
+      "name": "Network Statistics",
+      "description": "Collect network interface statistics and error counters",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-ip-link-stats",
+          "name": "Interface statistics with IP",
+          "description": "Interface statistics with IP",
+          "command": "ip -s link show",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-ss-stats-summary",
+          "name": "Socket statistics summary",
+          "description": "Socket statistics summary",
+          "command": "ss -s",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-interface-errors",
+          "name": "Network interface errors and drops",
+          "description": "Network interface errors and drops",
+          "command": "ip -s -s link show | grep -E '(RX|TX):|errors|dropped|overruns|carrier'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-listening-services",
+      "name": "Listening Services",
+      "description": "Display all listening network services and open ports",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-ss-tcp-listening",
+          "name": "TCP listening sockets",
+          "description": "TCP listening sockets",
+          "command": "ss -tlnp",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-ss-udp-listening",
+          "name": "UDP listening sockets",
+          "description": "UDP listening sockets",
+          "command": "ss -ulnp",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-netstat-listening",
+          "name": "Listening services (legacy)",
+          "description": "Listening services (legacy)",
+          "command": "netstat -tulnp 2>/dev/null || echo 'netstat not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-lsof",
+          "name": "Open network files",
+          "description": "Open network files",
+          "command": "lsof -i -P -n 2>/dev/null | head -100 || lsof -i -P -n 2>/dev/null | head -100 || echo 'lsof not available or no permissions'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-advanced-interface-config",
+      "name": "Advanced Interface Configuration",
+      "description": "Gather MTU, ring buffer, offload settings, and advanced interface parameters",
+      "timeout_seconds": 90,
+      "actions": [
+        {
+          "slug": "linux-network-mtu-settings",
+          "name": "MTU settings for all interfaces",
+          "description": "MTU settings for all interfaces",
+          "command": "ip link show | grep mtu",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-ring-buffer-settings",
+          "name": "Ring buffer settings",
+          "description": "Ring buffer settings",
+          "command": "bash -c \"set +e; for iface in \\$(ls /sys/class/net/ 2>/dev/null | grep -E '^(eth|ens|enp)'); do echo \\\"=== \\$iface ===\\\";\n  ethtool -g \\$iface 2>/dev/null || echo \\\"Not available for \\$iface\\\";\ndone; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-offload-settings",
+          "name": "Offload settings",
+          "description": "Offload settings",
+          "command": "bash -c \"set +e; for iface in \\$(ls /sys/class/net/ 2>/dev/null | grep -E '^(eth|ens|enp)'); do echo \\\"=== \\$iface ===\\\";\n  ethtool -k \\$iface 2>/dev/null || echo \\\"Not available for \\$iface\\\";\ndone; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-kernel-pa-s",
+          "name": "Network-related kernel parameters",
+          "description": "Network-related kernel parameters",
+          "command": "sysctl -a 2>/dev/null | grep -E 'net\\.(ipv4|ipv6|core)' | head -50",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-tc-qdisc",
+          "name": "Traffic control queueing disciplines",
+          "description": "Traffic control queueing disciplines",
+          "command": "tc qdisc show",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-bridge-interfaces",
+          "name": "Bridge interfaces",
+          "description": "Bridge interfaces",
+          "command": "ip link show type bridge 2>/dev/null && bridge link show 2>/dev/null || echo 'No bridges or bridge-utils not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-dhcp-ip-config",
+      "name": "DHCP and IP Configuration",
+      "description": "Display DHCP lease information and dynamic IP configuration",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-dhclient-leases",
+          "name": "DHCP client leases",
+          "description": "DHCP client leases",
+          "command": "cat /var/lib/dhcp/dhclient.leases 2>/dev/null || cat /var/lib/dhclient/dhclient.leases 2>/dev/null || echo 'No dhclient leases found'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-nmcli-dhcp-status",
+          "name": "NetworkManager DHCP status",
+          "description": "NetworkManager DHCP status",
+          "command": "nmcli -f GENERAL,IP4.ADDRESS,IP4.GATEWAY,IP4.DNS,DHCP4 dev show 2>/dev/null || echo 'NetworkManager not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-systemd-d-leases",
+          "name": "SystemD networkd DHCP leases",
+          "description": "SystemD networkd DHCP leases",
+          "command": "ls -la /run/systemd/netif/leases/ 2>/dev/null && cat /run/systemd/netif/leases/* 2>/dev/null || echo 'No systemd-networkd leases found'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-ctl-status",
+          "name": "SystemD networkd status",
+          "description": "SystemD networkd status",
+          "command": "networkctl status 2>/dev/null || echo 'networkctl not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-dhcpcd-leases",
+          "name": "dhcpcd leases",
+          "description": "dhcpcd leases",
+          "command": "cat /var/lib/dhcpcd/*.lease 2>/dev/null || echo 'No dhcpcd leases found'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-manager-profiles",
+      "name": "Network Manager Profiles",
+      "description": "Display NetworkManager connection profiles and priorities",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-nmcli-profiles",
+          "name": "NetworkManager connection profiles",
+          "description": "NetworkManager connection profiles",
+          "command": "nmcli -f NAME,UUID,TYPE,DEVICE,AUTOCONNECT connection show 2>/dev/null || echo 'NetworkManager not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-nmcli-active",
+          "name": "Active NetworkManager connections",
+          "description": "Active NetworkManager connections",
+          "command": "nmcli connection show --active 2>/dev/null || echo 'NetworkManager not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-netplan-config",
+          "name": "Netplan configuration (Ubuntu/Debian)",
+          "description": "Netplan configuration (Ubuntu/Debian)",
+          "command": "netplan get 2>/dev/null || cat /etc/netplan/*.yaml 2>/dev/null || echo 'Netplan not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-config-files",
+      "name": "Network Configuration Files",
+      "description": "Display key network configuration files",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-debian-interfaces",
+          "name": "Network interfaces configuration (Debian/Ubuntu)",
+          "description": "Network interfaces configuration (Debian/Ubuntu)",
+          "command": "cat /etc/network/interfaces 2>/dev/null || echo 'File not found'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-rhel-scripts",
+          "name": "Network scripts (RHEL/CentOS)",
+          "description": "Network scripts (RHEL/CentOS)",
+          "command": "ls -la /etc/sysconfig/network-scripts/ifcfg-* 2>/dev/null && cat /etc/sysconfig/network-scripts/ifcfg-* 2>/dev/null | head -100 || echo 'No sysconfig network scripts found'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-systemd-config",
+          "name": "SystemD network configuration",
+          "description": "SystemD network configuration",
+          "command": "ls -la /etc/systemd/network/ 2>/dev/null && cat /etc/systemd/network/*.network 2>/dev/null || echo 'No systemd network files found'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-ipv6",
+      "name": "IPv6 Specific Information",
+      "description": "Gather detailed IPv6 configuration and status",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-ipv6-addresses",
+          "name": "IPv6 addresses",
+          "description": "IPv6 addresses",
+          "command": "ip -6 addr show",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-ipv6-kernel-config",
+          "name": "IPv6 kernel configuration",
+          "description": "IPv6 kernel configuration",
+          "command": "sysctl net.ipv6.conf.all.disable_ipv6 net.ipv6.conf.default.disable_ipv6 2>/dev/null",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-multicast-stats",
+      "name": "Multicast and Advanced Statistics",
+      "description": "Display multicast group memberships and advanced network statistics",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-multicast-s",
+          "name": "Multicast group memberships",
+          "description": "Multicast group memberships",
+          "command": "ip maddr show",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-multicast-routing",
+          "name": "Multicast routing table",
+          "description": "Multicast routing table",
+          "command": "ip mroute show 2>/dev/null || echo 'Multicast routing not enabled or not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-netstat-multicast",
+          "name": "Multicast statistics (legacy)",
+          "description": "Multicast statistics (legacy)",
+          "command": "netstat -g 2>/dev/null || echo 'netstat not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-proc-network-dev",
+          "name": "Network device statistics from proc",
+          "description": "Network device statistics from proc",
+          "command": "cat /proc/net/dev",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-socket-connections",
+      "name": "Socket and Connection Details",
+      "description": "Detailed socket information and established connections",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-ss-all-connections",
+          "name": "All socket connections",
+          "description": "All socket connections",
+          "command": "ss -tunap | head -200",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-ss-established",
+          "name": "Established TCP connections",
+          "description": "Established TCP connections",
+          "command": "ss -tnp state established",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-conntrack",
+          "name": "Connection tracking entries",
+          "description": "Connection tracking entries",
+          "command": "cat /proc/net/nf_conntrack 2>/dev/null | head -50 || echo 'Connection tracking not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-advanced-interface-details",
+      "name": "Advanced Interface Details",
+      "description": "Gather hardware addresses, driver information, and physical layer details",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-interface-drivers",
+          "name": "Network interface drivers",
+          "description": "Network interface drivers",
+          "command": "for iface in $(ls /sys/class/net/ 2>/dev/null); do echo \"$iface: $(readlink /sys/class/net/$iface/device/driver 2>/dev/null | xargs basename 2>/dev/null || echo 'N/A')\"; done",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-ethtool-driver",
+          "name": "Ethtool driver information",
+          "description": "Ethtool driver information",
+          "command": "bash -c \"set +e; for iface in \\$(ls /sys/class/net/ 2>/dev/null | grep -E '^(eth|ens|enp)'); do echo \\\"=== \\$iface ===\\\";\n  ethtool -i \\$iface 2>/dev/null || echo \\\"Not available for \\$iface\\\";\ndone; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-vlan-details",
+          "name": "VLAN interface details",
+          "description": "VLAN interface details",
+          "command": "ip -d link show | grep -A 5 'vlan' 2>/dev/null || echo 'No VLAN interfaces found'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-wireless",
+      "name": "Wireless Network Information",
+      "description": "Gather WiFi and wireless network details",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "linux-network-iwconfig",
+          "name": "Wireless interface configuration",
+          "description": "Wireless interface configuration",
+          "command": "iwconfig 2>/dev/null || echo 'iwconfig not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-iw-dev",
+          "name": "Wireless device information",
+          "description": "Wireless device information",
+          "command": "bash -c \"set +e; for iface in \\$(ls /sys/class/net/ 2>/dev/null | grep -E '^(wlan|wlp)'); do echo \\\"=== \\$iface ===\\\";\n  iw dev \\$iface info 2>/dev/null || echo \\\"Not a wireless interface\\\";\ndone; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-namespaces",
+      "name": "Network Namespaces",
+      "description": "Display network namespace information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-netns-list",
+          "name": "List network namespaces",
+          "description": "List network namespaces",
+          "command": "ip netns list 2>/dev/null || echo 'No network namespaces or not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-netns-current",
+          "name": "Current network namespace",
+          "description": "Current network namespace",
+          "command": "ip netns identify $$ 2>/dev/null || echo 'Default namespace'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-performance",
+      "name": "Network Performance Metrics",
+      "description": "Gather network performance and bandwidth information",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-tc-stats",
+          "name": "Traffic control statistics",
+          "description": "Traffic control statistics",
+          "command": "tc -s qdisc show",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-interface-speed-duplex",
+          "name": "Interface speed and duplex",
+          "description": "Interface speed and duplex",
+          "command": "bash -c \"set +e; for iface in \\$(ls /sys/class/net/ 2>/dev/null | grep -E '^(eth|ens|enp)'); do echo \\\"=== \\$iface ===\\\";\n  ethtool \\$iface 2>/dev/null | grep -E 'Speed|Duplex' || echo \\\"Not available for \\$iface\\\";\ndone; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-rx-tx-bytes",
+          "name": "RX/TX byte counters",
+          "description": "RX/TX byte counters",
+          "command": "for iface in $(ls /sys/class/net/ 2>/dev/null); do echo \"$iface: RX=$(cat /sys/class/net/$iface/statistics/rx_bytes 2>/dev/null) TX=$(cat /sys/class/net/$iface/statistics/tx_bytes 2>/dev/null)\"; done",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-proxy-config",
+      "name": "Proxy Configuration",
+      "description": "Collect system-wide and application-specific proxy settings",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-env-proxy",
+          "name": "Environment proxy variables",
+          "description": "Environment proxy variables",
+          "command": "bash -c \"set +e; echo '=== System Proxy Environment Variables ==='; env | grep -iE '(http_proxy|https_proxy|ftp_proxy|no_proxy|all_proxy)' || echo 'No proxy environment variables set'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-gnome-proxy",
+          "name": "GNOME proxy settings",
+          "description": "GNOME proxy settings",
+          "command": "bash -c \"set +e; echo '=== GNOME Proxy Settings ==='; gsettings get org.gnome.system.proxy mode 2>/dev/null && gsettings list-recursively org.gnome.system.proxy 2>/dev/null || echo 'GNOME proxy settings not available'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-kde-proxy",
+          "name": "KDE proxy settings",
+          "description": "KDE proxy settings",
+          "command": "bash -c \"set +e; echo '=== KDE Proxy Settings ==='; kreadconfig5 --file kioslaverc --group 'Proxy Settings' 2>/dev/null || echo 'KDE proxy settings not available'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-apt-proxy",
+          "name": "APT proxy configuration",
+          "description": "APT proxy configuration",
+          "command": "bash -c \"set +e; echo '=== APT Proxy Configuration ==='; cat /etc/apt/apt.conf.d/*proxy* 2>/dev/null || echo 'No APT proxy configuration found'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-vpn-config",
+      "name": "VPN Configuration and Status",
+      "description": "Collect VPN configuration, connection status, and tunnel interfaces",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-openvpn-status",
+          "name": "OpenVPN service status",
+          "description": "OpenVPN service status",
+          "command": "bash -c \"set +e; echo '=== OpenVPN Status ==='; systemctl status 'openvpn*' 2>/dev/null || echo 'OpenVPN not installed or not running'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-wireguard-status",
+          "name": "WireGuard VPN status",
+          "description": "WireGuard VPN status",
+          "command": "bash -c \"set +e; echo '=== WireGuard Status ==='; wg show 2>/dev/null || echo 'WireGuard not installed or no active connections'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-nmcli-vpn",
+          "name": "NetworkManager VPN connections",
+          "description": "NetworkManager VPN connections",
+          "command": "bash -c \"set +e; echo '=== NetworkManager VPN Connections ==='; nmcli connection show --active 2>/dev/null | grep -i vpn || echo 'No active VPN connections'; echo ''; echo '=== All VPN Connections ==='; nmcli connection show 2>/dev/null | grep -i vpn || echo 'No VPN connections configured'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-vpn-tunnels",
+          "name": "VPN tunnel interfaces",
+          "description": "VPN tunnel interfaces",
+          "command": "bash -c \"set +e; echo '=== VPN Tunnel Interfaces ==='; echo ''; echo '--- TUN Interfaces ---'; ip link show type tun 2>/dev/null || echo 'No TUN interfaces'; echo ''; echo '--- TAP Interfaces ---'; ip link show type tap 2>/dev/null || echo 'No TAP interfaces'; echo ''; echo '--- WireGuard Interfaces ---'; ip link show type wireguard 2>/dev/null || echo 'No WireGuard interfaces'; echo ''; echo '--- All Tunnel Details ---'; ip addr show | grep -A 10 -E '(tun|tap|wg)[0-9]' || echo 'No tunnel interfaces found'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-ipsec-status",
+          "name": "IPsec VPN status",
+          "description": "IPsec VPN status",
+          "command": "bash -c \"set +e; echo '=== IPsec/strongSwan Status ==='; systemctl status strongswan 2>/dev/null || systemctl status ipsec 2>/dev/null || echo 'IPsec/strongSwan not installed'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-network-ntp-time-sync",
+      "name": "NTP and Time Synchronization",
+      "description": "Collect NTP configuration and time synchronization status",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-timedatectl",
+          "name": "System time and NTP status",
+          "description": "System time and NTP status",
+          "command": "bash -c \"set +e; echo '=== System Time Status ==='; timedatectl status 2>/dev/null || echo 'timedatectl not available'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-chrony-tracking",
+          "name": "Chrony NTP tracking",
+          "description": "Chrony NTP tracking",
+          "command": "bash -c \"set +e; echo '=== Chrony NTP Tracking ==='; chronyc tracking 2>/dev/null || echo 'chrony not installed or not running'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-chrony-sources",
+          "name": "Chrony NTP sources",
+          "description": "Chrony NTP sources",
+          "command": "bash -c \"set +e; echo '=== Chrony NTP Sources ==='; chronyc sources 2>/dev/null || echo 'chrony sources not available'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-ntpq-peers",
+          "name": "NTP daemon peers",
+          "description": "NTP daemon peers",
+          "command": "bash -c \"set +e; echo '=== NTP Daemon Peers ==='; ntpq -p 2>/dev/null || echo 'ntpd not installed or not running'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-network-systemd-timesyncd",
+          "name": "systemd-timesyncd status",
+          "description": "systemd-timesyncd status",
+          "command": "bash -c \"set +e; echo '=== systemd-timesyncd Status ==='; systemctl status systemd-timesyncd 2>/dev/null || echo 'systemd-timesyncd not available'; echo ''; echo '=== Time Sync Statistics ==='; timedatectl show-timesync --all 2>/dev/null || echo 'timesync statistics not available'; exit 0\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

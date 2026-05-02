@@ -1,0 +1,59 @@
+{
+  "slug": "windows-bitlocker-check",
+  "name": "BitLocker Encryption Status Check",
+  "description": "Checks the BitLocker drive encryption status on all drives, reporting whether volumes are fully encrypted, partially encrypted, or unencrypted. This is a read-only audit playbook.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "encryption"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-bitlocker-status",
+      "name": "Check BitLocker Status",
+      "description": "Queries BitLocker encryption status on all volumes.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-bitlocker-volume-status",
+          "name": "Get BitLocker Volume Status",
+          "command": "powershell -Command \"Get-BitLockerVolume | Select-Object MountPoint, VolumeStatus, EncryptionMethod, EncryptionPercentage, ProtectionStatus, LockStatus | Format-Table -AutoSize\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-bitlocker-os-drive",
+          "name": "Check OS Drive Encryption Details",
+          "command": "powershell -Command \"Get-BitLockerVolume -MountPoint $env:SystemDrive | Select-Object MountPoint, VolumeStatus, EncryptionPercentage, ProtectionStatus, KeyProtector | Format-List\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-bitlocker-manage-bde",
+          "name": "BitLocker Status via manage-bde",
+          "command": "manage-bde -status",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

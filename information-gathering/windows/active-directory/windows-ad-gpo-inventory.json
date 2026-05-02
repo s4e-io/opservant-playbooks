@@ -1,0 +1,162 @@
+{
+  "slug": "windows-ad-gpo-inventory",
+  "name": "Active Directory GPO Inventory",
+  "description": "Comprehensive Group Policy Object inventory including all GPOs, links, settings, disabled GPOs, unlinked GPOs, and WMI filters",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 360,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "gpo",
+    "group-policy"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-all-gpos-enumeration",
+      "name": "All GPOs Enumeration",
+      "description": "Enumerate all Group Policy Objects",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-all-gpos",
+          "name": "Get all GPOs",
+          "description": "Get all GPOs",
+          "command": "powershell -Command \"try { Get-GPO -All | Select-Object DisplayName, Id, GpoStatus, CreationTime, ModificationTime, @{Name='ComputerVersion';Expression={$_.Computer.DSVersion}}, @{Name='UserVersion';Expression={$_.User.DSVersion}} | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'GroupPolicy module not available' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-count-gpos",
+          "name": "Count GPOs",
+          "description": "Count total GPOs",
+          "command": "powershell -Command \"try { $totalGPOs = (Get-GPO -All).Count; Write-Output \"Total GPOs: $totalGPOs\" | Out-String } catch { Write-Output 'GroupPolicy module not available' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-gpo-links",
+      "name": "GPO Links Analysis",
+      "description": "Analyze GPO links to OUs and sites",
+      "timeout_seconds": 70,
+      "actions": [
+        {
+          "slug": "windows-domain-gpo-links",
+          "name": "Domain GPO links",
+          "description": "Get GPO links for domain",
+          "command": "powershell -Command \"try { $domain = Get-ADDomain; Get-GPInheritance -Target $domain.DistinguishedName | Select-Object -ExpandProperty GpoLinks | Select-Object DisplayName, Enabled, Enforced, Order | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'GPO links not accessible' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-gpo-links-summary",
+          "name": "GPO links summary",
+          "description": "Get all GPO links summary",
+          "command": "powershell -Command \"try { Get-GPO -All | ForEach-Object { $gpo = $_; [xml]$report = Get-GPOReport -Guid $gpo.Id -ReportType XML -ErrorAction SilentlyContinue; $links = $report.GPO.LinksTo; if ($links) { [PSCustomObject]@{GPO=$gpo.DisplayName; LinkCount=$links.Count} } } | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'GPO reports not accessible' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-disabled-gpos",
+      "name": "Disabled GPOs",
+      "description": "Identify disabled Group Policy Objects",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-all-disabled-gpos",
+          "name": "All disabled GPOs",
+          "description": "Get all disabled GPOs",
+          "command": "powershell -Command \"try { Get-GPO -All | Where-Object {$_.GpoStatus -eq 'AllSettingsDisabled'} | Select-Object DisplayName, Id, GpoStatus, ModificationTime | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'GroupPolicy module not available' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-unlinked-gpos",
+      "name": "Unlinked GPOs Detection",
+      "description": "Find GPOs not linked to any OU or site",
+      "timeout_seconds": 70,
+      "actions": [
+        {
+          "slug": "windows-find-unlinked-gpos",
+          "name": "Unlinked GPOs",
+          "description": "Get unlinked GPOs",
+          "command": "powershell -Command \"try { Get-GPO -All | ForEach-Object { $gpo = $_; [xml]$report = Get-GPOReport -Guid $gpo.Id -ReportType XML -ErrorAction SilentlyContinue; if (-not $report.GPO.LinksTo) { [PSCustomObject]@{GPO=$gpo.DisplayName; Created=$gpo.CreationTime; Modified=$gpo.ModificationTime} } } | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'GPO reports not accessible' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-wmi-filters",
+      "name": "WMI Filters Inventory",
+      "description": "Inventory WMI filters used in GPOs",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-all-wmi-filters",
+          "name": "All WMI filters",
+          "description": "Get all WMI filters",
+          "command": "powershell -Command \"try { $domain = Get-ADDomain; Get-ADObject -Filter {objectClass -eq 'msWMI-Som'} -SearchBase \"CN=SOM,CN=WMIPolicy,CN=System,$($domain.DistinguishedName)\" -Properties msWMI-Name, msWMI-Parm2 | Select-Object @{Name='Name';Expression={$_.'msWMI-Name'}}, @{Name='Description';Expression={$_.'msWMI-Parm2'}}, Created | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'No WMI filters found or not accessible' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-gpo-summary",
+      "name": "GPO Summary Statistics",
+      "description": "Generate GPO inventory summary",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-gpo-summary-stats",
+          "name": "GPO summary",
+          "description": "Generate GPO summary",
+          "command": "powershell -Command \"try { $allGPOs = Get-GPO -All; $total = $allGPOs.Count; $disabled = ($allGPOs | Where-Object {$_.GpoStatus -eq 'AllSettingsDisabled'}).Count; Write-Output '=== GPO INVENTORY SUMMARY ==='; Write-Output \"Total GPOs: $total\"; Write-Output \"Disabled GPOs: $disabled\"; Write-Output '=== END OF SUMMARY ===' | Out-String } catch { Write-Output 'GroupPolicy module not available' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

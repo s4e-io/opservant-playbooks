@@ -1,0 +1,93 @@
+{
+  "slug": "macos-os-detection",
+  "name": "macOS Operating System Detection",
+  "description": "Comprehensive macOS detection playbook that verifies the operating system through multiple native checks including kernel name (uname), system version (sw_vers), SystemVersion.plist file presence, sysctl kernel parameters, and product name validation. Returns detection result as JSON output.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 10,
+  "supported_os": [
+    "macos",
+    "darwin"
+  ],
+  "target_tags": [
+    "macos",
+    "darwin",
+    "os-detection"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-detection-checks",
+      "name": "macOS Detection Checks",
+      "description": "Execute comprehensive detection checks to verify macOS operating system through multiple native system commands and file validations",
+      "timeout_seconds": 8,
+      "supported_os": [
+        "darwin",
+        "macos"
+      ],
+      "actions": [
+        {
+          "slug": "macos-check-uname-1",
+          "name": "Check Kernel Name",
+          "description": "Verify system reports Darwin kernel using uname command",
+          "command": "uname -s",
+          "supported_os": [
+            "macos",
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-check-sw-vers",
+          "name": "Check sw_vers Command",
+          "description": "Verify sw_vers executable exists and runs successfully to display macOS version information",
+          "command": "sw_vers",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-check-system-plist",
+          "name": "Check SystemVersion.plist",
+          "description": "Verify SystemVersion.plist file exists in /System/Library/CoreServices directory (macOS system version database)",
+          "command": "ls -la /System/Library/CoreServices/SystemVersion.plist",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-check-sysctl",
+          "name": "Check sysctl Command",
+          "description": "Verify sysctl can read macOS kernel version parameter kern.osproductversion",
+          "command": "/usr/sbin/sysctl kern.osproductversion",
+          "supported_os": [
+            "macos",
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        },
+        {
+          "slug": "macos-check-product-name",
+          "name": "Check Product Name",
+          "description": "Extract and verify ProductName from SystemVersion.plist contains 'macOS' or 'Mac OS X' using plutil",
+          "command": "/usr/bin/plutil -extract ProductName raw -o - /System/Library/CoreServices/SystemVersion.plist",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

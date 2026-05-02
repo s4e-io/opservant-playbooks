@@ -1,0 +1,37 @@
+{
+  "slug": "linux-lock-inactive-users",
+  "name": "Lock Inactive User Accounts",
+  "description": "Sets the INACTIVE parameter in useradd defaults to automatically disable accounts that have been inactive after their password expires.",
+  "risk_level": "medium",
+  "risk_score": 4,
+  "timeout_seconds": 30,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "configuration",
+    "users"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-set-inactive-30",
+      "name": "Set Inactive Account Lock to 30 Days",
+      "description": "Configures useradd defaults to lock accounts 30 days after password expiration.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-useradd-inactive",
+          "name": "Run useradd -D -f 30",
+          "command": "useradd -D -f 30",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

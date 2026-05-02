@@ -1,0 +1,56 @@
+{
+  "slug": "linux-remove-orphans",
+  "name": "Remove Orphaned Dependencies",
+  "description": "Uses the native package manager to automatically remove orphaned libraries and unused old kernels to reclaim disk space.",
+  "risk_level": "medium",
+  "risk_score": 4,
+  "timeout_seconds": 180,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "maintenance",
+    "cleanup"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-apt-autoremove",
+      "name": "APT Autoremove",
+      "description": "Removes orphaned packages on Debian/Ubuntu systems.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-apt-autoremove-cmd",
+          "name": "Run apt-get autoremove",
+          "command": "if command -v apt-get >/dev/null 2>&1; then apt-get autoremove -y --purge; else echo 'apt-get not found, skipping'; fi",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 120,
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "linux-yum-autoremove",
+      "name": "YUM/DNF Autoremove",
+      "description": "Removes orphaned packages on RHEL/CentOS systems.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-yum-autoremove-cmd",
+          "name": "Run yum/dnf autoremove",
+          "command": "if command -v dnf >/dev/null 2>&1; then dnf autoremove -y; elif command -v yum >/dev/null 2>&1; then yum autoremove -y; else echo 'yum/dnf not found, skipping'; fi",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 120,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "slug": "macos-ssh-disable",
+  "name": "Disable SSH Service (macOS)",
+  "description": "Disables Remote Login (SSH) on macOS systems using systemsetup.",
+  "risk_level": "medium",
+  "risk_score": 5,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "darwin",
+    "macos"
+  ],
+  "target_tags": [
+    "macos",
+    "darwin",
+    "hardening"
+  ],
+  "tasks": [
+    {
+      "slug": "macos-network-ssh-service",
+      "name": "Disable Remote Login",
+      "description": "Turns off the Remote Login feature which disables the SSH service.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "macos-network-stop-ssh",
+          "name": "Disable SSH (Remote Login)",
+          "command": "echo yes | systemsetup -setremotelogin off",
+          "supported_os": [
+            "macos"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 30,
+          "rollback_command": "echo yes | systemsetup -setremotelogin on",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

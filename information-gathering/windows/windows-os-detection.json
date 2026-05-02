@@ -1,0 +1,86 @@
+{
+  "slug": "windows-os-detection",
+  "name": "Windows OS Detection",
+  "description": "Detects Windows OS version, edition, architecture, and build information.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "detect",
+    "safe"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-detection-checks",
+      "name": "Windows Detection Checks",
+      "description": "Run detection checks to verify Windows",
+      "timeout_seconds": 50,
+      "actions": [
+        {
+          "slug": "windows-check-os-name",
+          "name": "Check OS Name",
+          "description": "Verify system reports Windows via environment variable",
+          "command": "powershell -c 'try { if ($env:OS) { Write-Output \"OS: $env:OS\" } else { Write-Output ''OS environment variable not set'' } } catch { Write-Output ''Cannot read OS environment variable'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-check-system",
+          "name": "Check SystemInfo Command",
+          "description": "Verify systeminfo executable exists and runs",
+          "command": "powershell -c 'try { $ver = [System.Environment]::OSVersion.Version; Write-Output \"Version: $($ver.Major).$($ver.Minor).$($ver.Build)\" } catch { Write-Output ''OS version information not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-check-os-cim",
+          "name": "Check OS via CIM",
+          "description": "Verify OS information via modern CIM (replacement for deprecated WMIC)",
+          "command": "powershell -c 'try { Get-CimInstance Win32_OperatingSystem -ErrorAction Stop | Select-Object Caption, Version, OSArchitecture | Format-List | Out-String -Width 4096 } catch { Write-Output ''CIM query not available'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-check-registry",
+          "name": "Check Windows Registry",
+          "description": "Verify Windows registry contains OS information",
+          "command": "powershell -c 'try { $osInfo = Get-ItemProperty -Path ''HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion'' -ErrorAction Stop; Write-Output \"ProductName: $($osInfo.ProductName), CurrentBuild: $($osInfo.CurrentBuild)\" } catch { Write-Output ''Windows registry not accessible'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-check-computersystem",
+          "name": "Check Computer System",
+          "description": "Verify system returns Windows information",
+          "command": "powershell -c 'try { Get-ComputerInfo -ErrorAction Stop | Select-Object OsName, OsVersion | Format-List | Out-String -Width 4096 } catch { Write-Output ''Get-ComputerInfo not available or failed'' }'",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "slug": "windows-auto-security-updates",
+  "name": "Configure Windows Update Security Settings",
+  "description": "Configures Windows Update to automatically download and install security updates. Enables automatic updates, sets to auto-download and schedule install, and checks for pending updates that need to be applied.",
+  "risk_level": "medium",
+  "risk_score": 4,
+  "timeout_seconds": 120,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "updates"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-update-enable-auto",
+      "name": "Enable Automatic Updates",
+      "description": "Configures Windows Update to automatically download and install updates (AUOptions=4).",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-update-set-auto",
+          "name": "Set Auto Update to Download and Install",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\" /v AUOptions /t REG_DWORD /d 4 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg delete \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\" /v AUOptions /f",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-update-enable-service",
+          "name": "Enable Auto Update Service",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\" /v NoAutoUpdate /t REG_DWORD /d 0 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\" /v NoAutoUpdate /t REG_DWORD /d 1 /f",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-update-no-defer",
+      "name": "Prevent Deferring Updates",
+      "description": "Prevents users from pausing or deferring Windows updates to ensure timely patching.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-update-no-pause",
+          "name": "Disable Pause Updates",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\" /v SetDisablePauseUXAccess /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "rollback_command": "reg delete \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\" /v SetDisablePauseUXAccess /f",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-update-check-pending",
+      "name": "Check Pending Updates",
+      "description": "Lists any pending Windows updates that need to be installed.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-update-list-pending",
+          "name": "List Pending Updates",
+          "command": "powershell -Command \"$Session = New-Object -ComObject Microsoft.Update.Session; $Searcher = $Session.CreateUpdateSearcher(); $Results = $Searcher.Search('IsInstalled=0'); if ($Results.Updates.Count -eq 0) { Write-Output 'No pending updates found.' } else { $Results.Updates | ForEach-Object { Write-Output \\\"$($_.Title) - KB$($_.KBArticleIDs)\\\" } }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 60,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

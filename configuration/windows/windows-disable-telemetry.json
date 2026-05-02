@@ -1,0 +1,58 @@
+{
+  "slug": "windows-disable-telemetry",
+  "name": "Disable Windows Telemetry",
+  "description": "Stops and disables the Connected User Experiences and Telemetry service (DiagTrack) and WAP Push Message Routing Service (dmwappushservice).",
+  "risk_level": "medium",
+  "risk_score": 4,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "configuration",
+    "privacy"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-disable-diagtrack",
+      "name": "Disable DiagTrack",
+      "description": "Stops the telemetry service and disables its startup.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-sc-config-diagtrack",
+          "name": "sc config DiagTrack start= disabled",
+          "command": "sc stop DiagTrack & sc config DiagTrack start= disabled",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "rollback_command": "sc config DiagTrack start= auto & sc start DiagTrack",
+          "requires_admin": true
+        }
+      ]
+    },
+    {
+      "slug": "windows-disable-dmwappushservice",
+      "name": "Disable dmwappushservice",
+      "description": "Stops the WAP Push routing service and disables its startup.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-sc-config-dmwappushservice",
+          "name": "sc config dmwappushservice start= disabled",
+          "command": "sc stop dmwappushservice & sc config dmwappushservice start= disabled",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "rollback_command": "sc config dmwappushservice start= auto & sc start dmwappushservice",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

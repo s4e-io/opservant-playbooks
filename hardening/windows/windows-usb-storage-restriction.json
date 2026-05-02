@@ -1,0 +1,62 @@
+{
+  "slug": "windows-usb-storage-restriction",
+  "name": "Restrict USB Storage Devices",
+  "description": "Restricts USB mass storage device access by disabling the installation and use of USB storage devices via registry settings. This prevents data exfiltration through removable USB drives and blocks USB-based malware delivery.",
+  "risk_level": "medium",
+  "risk_score": 5,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "usb"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-usb-deny-storage",
+      "name": "Deny USB Storage Access",
+      "description": "Blocks USB mass storage devices by setting the USBSTOR service start type to disabled and denying write access to removable storage.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-usb-disable-usbstor",
+          "name": "Disable USBSTOR Driver",
+          "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\USBSTOR\" /v Start /t REG_DWORD /d 4 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 10,
+          "rollback_command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\USBSTOR\" /v Start /t REG_DWORD /d 3 /f",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-usb-deny-removable-write",
+          "name": "Deny Write to Removable Drives",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\RemovableStorageDevices\\{53f5630d-b6bf-11d0-94f2-00a0c91efb8b}\" /v Deny_Write /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 10,
+          "rollback_command": "reg delete \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\RemovableStorageDevices\\{53f5630d-b6bf-11d0-94f2-00a0c91efb8b}\" /v Deny_Write /f",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-usb-deny-removable-read",
+          "name": "Deny Read from Removable Drives",
+          "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\RemovableStorageDevices\\{53f5630d-b6bf-11d0-94f2-00a0c91efb8b}\" /v Deny_Read /t REG_DWORD /d 1 /f",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 10,
+          "rollback_command": "reg delete \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\RemovableStorageDevices\\{53f5630d-b6bf-11d0-94f2-00a0c91efb8b}\" /v Deny_Read /f",
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

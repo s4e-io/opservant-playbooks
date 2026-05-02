@@ -1,0 +1,37 @@
+{
+  "slug": "linux-firewall-enable",
+  "name": "Linux Firewall Enable",
+  "description": "Enables UFW firewall on Linux systems.",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 30,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "firewall",
+    "security"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-network-firewall-enable",
+      "name": "Enable Firewall",
+      "description": "Activates UFW firewall.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-network-ufw-enable",
+          "name": "Enable UFW",
+          "command": "ufw --force enable",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

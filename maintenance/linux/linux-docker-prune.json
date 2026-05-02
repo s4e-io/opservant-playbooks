@@ -1,0 +1,37 @@
+{
+  "slug": "linux-docker-prune",
+  "name": "Critical Docker Cleanup",
+  "description": "Performs an aggressive Docker system prune to remove all unused containers, networks, dangling images, and anonymous volumes to rescue a full disk.",
+  "risk_level": "high",
+  "risk_score": 8,
+  "timeout_seconds": 300,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "maintenance",
+    "critical"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-docker-system-prune",
+      "name": "Docker System Prune",
+      "description": "Runs docker system prune -af --volumes",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-docker-prune-cmd",
+          "name": "Execute docker prune",
+          "command": "if command -v docker >/dev/null 2>&1; then docker system prune -af --volumes; else echo 'Docker not installed, skipping'; fi",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "high",
+          "timeout_seconds": 240,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

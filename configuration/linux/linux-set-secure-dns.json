@@ -1,0 +1,37 @@
+{
+  "slug": "linux-set-secure-dns",
+  "name": "Set Secure DNS Resolvers",
+  "description": "Updates /etc/resolv.conf to use secure public DNS resolvers (Cloudflare 1.1.1.1 and Quad9 9.9.9.9).",
+  "risk_level": "medium",
+  "risk_score": 6,
+  "timeout_seconds": 30,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "configuration",
+    "dns"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-write-resolv-conf",
+      "name": "Overwrite resolv.conf",
+      "description": "Sets the nameservers to 1.1.1.1 and 9.9.9.9.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-echo-resolv",
+          "name": "Write to /etc/resolv.conf",
+          "command": "echo -e 'nameserver 1.1.1.1\\nnameserver 9.9.9.9' > /etc/resolv.conf",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "requires_admin": true
+        }
+      ]
+    }
+  ]
+}

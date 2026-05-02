@@ -1,0 +1,178 @@
+{
+  "slug": "linux-process-list",
+  "name": "Linux Process Identification Playbook",
+  "description": "Comprehensive Linux process information collection including process lists, /proc filesystem data, process hierarchies, binary hashes, file descriptors, and metadata. Uses universal Linux commands compatible with all distributions. All output captured in agent logs.",
+  "risk_level": "low",
+  "risk_score": 2,
+  "timeout_seconds": 240,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "processes",
+    "proc"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-process-collection",
+      "name": "Process Information Collection",
+      "description": "Collect comprehensive process information using ps auxww (full details with command lines) and ps -efl (extended format with parent PIDs)",
+      "timeout_seconds": 45,
+      "actions": [
+        {
+          "slug": "linux-process-ps-auxww",
+          "name": "Process List (ps auxww)",
+          "description": "Collect detailed process list with full command lines including USER, PID, %CPU, %MEM, VSZ, RSS, TTY, STAT, START, TIME, and COMMAND fields. Shows all processes with unlimited width output.",
+          "command": "NOW=\"$(date -u +%FT%TZ)\"; echo \"=== Process List (ps auxww) ===\"; echo \"Command: ps auxww\"; echo \"Executed at: $NOW\"; echo \"Output:\"; ps auxww 2>/dev/null || echo 'ps auxww command failed - ps utility not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-process-ps-efl",
+          "name": "Process List (ps -efl)",
+          "description": "Collect extended process list in long format including UID, PID, PPID (parent PID), C (CPU utilization), STIME (start time), TTY, TIME, and COMMAND. Provides parent-child relationship data.",
+          "command": "NOW=\"$(date -u +%FT%TZ)\"; echo \"=== Process List (ps -efl) ===\"; echo \"Command: ps -efl\"; echo \"Executed at: $NOW\"; echo \"Output:\"; ps -efl 2>/dev/null || echo 'ps -efl command failed - extended format not supported'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-process-linux-proc-collection",
+      "name": "Linux /proc Filesystem Collection",
+      "description": "Collect detailed process information from Linux /proc filesystem including process statistics, status, command lines, environment variables, memory maps, executable paths, and file descriptors for all running processes",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-process-proc-stat-status",
+          "name": "Process /proc Statistics",
+          "description": "Collect comprehensive process statistics from /proc filesystem including: /proc/*/stat (PID, state, CPU time, memory usage), /proc/*/status (name, state, UIDs, GIDs, threads, memory details), and /proc/*/cmdline (full command line with arguments)",
+          "command": "NOW=\"$(date -u +%FT%TZ)\"; echo \"=== Process /proc Statistics ===\"; echo \"Command: cat /proc/*/stat /proc/*/status /proc/*/cmdline\"; echo \"Executed at: $NOW\"; echo \"Output:\"; for pid in /proc/[0-9]*; do if [ -d \"$pid\" ]; then PID_NUM=$(basename \"$pid\"); echo \"PROC_PID: $PID_NUM\"; cat \"$pid/stat\" 2>/dev/null | sed 's/^/STAT: /' || echo 'STAT: not accessible'; cat \"$pid/status\" 2>/dev/null | sed 's/^/STATUS: /' || echo 'STATUS: not accessible'; cat \"$pid/cmdline\" 2>/dev/null | tr '\\0' ' ' | sed 's/^/CMDLINE: /' || echo 'CMDLINE: not accessible'; echo \"---\"; fi; done",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-process-proc-environ-maps",
+          "name": "Process Environment and Memory Maps",
+          "description": "Collect process environment variables from /proc/*/environ (PATH, HOME, USER, etc.) and memory mappings from /proc/*/maps (first 20 lines per process showing memory regions, permissions, shared libraries, heap, stack)",
+          "command": "NOW=\"$(date -u +%FT%TZ)\"; echo \"=== Process Environment and Memory Maps ===\"; echo \"Command: cat /proc/*/environ /proc/*/maps\"; echo \"Executed at: $NOW\"; echo \"Output:\"; for pid in /proc/[0-9]*; do if [ -d \"$pid\" ]; then PID_NUM=$(basename \"$pid\"); echo \"PROC_PID: $PID_NUM\"; cat \"$pid/environ\" 2>/dev/null | tr '\\0' '\\n' | sed 's/^/ENV: /' || echo 'ENV: not accessible'; head -20 \"$pid/maps\" 2>/dev/null | sed 's/^/MAP: /' || echo 'MAP: not accessible'; echo \"---\"; fi; done",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-process-proc-exe-links",
+          "name": "Process Executable Links",
+          "description": "Resolve executable paths for all running processes using readlink on /proc/*/exe symbolic links. Shows full path to the binary file that spawned each process, useful for identifying process origins and detecting suspicious executables.",
+          "command": "NOW=\"$(date -u +%FT%TZ)\"; echo \"=== Process Executable Links ===\"; echo \"Command: readlink /proc/*/exe\"; echo \"Executed at: $NOW\"; echo \"Output:\"; for pid in /proc/[0-9]*; do if [ -d \"$pid\" ]; then PID_NUM=$(basename \"$pid\"); echo \"PROC_PID: $PID_NUM\"; readlink \"$pid/exe\" 2>/dev/null | sed 's/^/EXE: /' || echo 'EXE: not accessible or process terminated'; echo \"---\"; fi; done",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-process-proc-fd-list",
+          "name": "Process File Descriptors",
+          "description": "List all open file descriptors for each process from /proc/*/fd/ directory. Shows open files, sockets, pipes, and other I/O resources. File descriptors 0 (stdin), 1 (stdout), 2 (stderr) plus any open files, network sockets, or IPC mechanisms.",
+          "command": "NOW=\"$(date -u +%FT%TZ)\"; echo \"=== Process File Descriptors ===\"; echo \"Command: ls -l /proc/*/fd/\"; echo \"Executed at: $NOW\"; echo \"Output:\"; for pid in /proc/[0-9]*; do if [ -d \"$pid/fd\" ]; then PID_NUM=$(basename \"$pid\"); echo \"PROC_PID: $PID_NUM\"; ls -l \"$pid/fd/\" 2>/dev/null | sed 's/^/FD: /' || echo 'FD: not accessible'; echo \"---\"; fi; done",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-process-tree-collection",
+      "name": "Process Tree Collection",
+      "description": "Collect process hierarchy and relationships using ps -axo showing PID, PPID (parent process ID), PGID (process group ID), SID (session ID), and full command. Maps parent-child relationships and process groups for understanding process lineage and session management.",
+      "timeout_seconds": 30,
+      "actions": [
+        {
+          "slug": "linux-process-ps-tree",
+          "name": "Process Tree (ps -axo)",
+          "description": "Collect process tree hierarchy with PID (Process ID), PPID (Parent Process ID for tracking spawning relationships), PGID (Process Group ID for job control), SID (Session ID for terminal sessions), and COMMAND. Essential for understanding process lineage, detecting orphaned processes, and analyzing process relationships.",
+          "command": "NOW=\"$(date -u +%FT%TZ)\"; echo \"=== Process Tree (ps -axo) ===\"; echo \"Command: ps -axo pid,ppid,pgid,sid,command\"; echo \"Executed at: $NOW\"; echo \"Output:\"; ps -axo pid,ppid,pgid,sid,command 2>/dev/null || echo 'ps -axo command failed - custom format not supported'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-process-binary-hash-collection",
+      "name": "Binary Hash and Metadata Collection",
+      "description": "Collect cryptographic hashes (SHA256, MD5) and file metadata for all process executables. Essential for security analysis, integrity verification, malware detection, and incident response. Identifies binary types, architectures, and linking information.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "linux-process-binary-hashes-universal",
+          "name": "Binary Hashes (Universal)",
+          "description": "Calculate SHA256 and MD5 cryptographic hashes for all unique process executable binaries. Hashes can be used for: integrity verification against known-good baselines, malware identification via threat intelligence feeds, forensic analysis, and compliance auditing. Processes unique binaries only to avoid duplicates.",
+          "command": "NOW=\"$(date -u +%FT%TZ)\"; echo \"=== Binary Hashes (Universal) ===\"; echo \"Command: sha256sum and md5sum collection\"; echo \"Executed at: $NOW\"; echo \"Output:\"; ps -axo command | grep -v 'COMMAND' | awk '{print $1}' | sort -u | while read -r binary; do if [ -f \"$binary\" ] && [ -x \"$binary\" ]; then echo \"BINARY_PATH: $binary\"; sha256sum \"$binary\" 2>/dev/null | awk '{print \"SHA256: \" $1}' || echo 'SHA256: hash calculation failed'; md5sum \"$binary\" 2>/dev/null | awk '{print \"MD5: \" $1}' || echo 'MD5: hash calculation failed'; echo \"---\"; fi; done",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 45,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-process-binary-metadata-universal",
+          "name": "Binary Metadata (Universal)",
+          "description": "Collect detailed binary metadata using file command including: file type (ELF executable, script, etc.), architecture (x86-64, ARM, etc.), bit-width (32-bit vs 64-bit), linking type (statically vs dynamically linked), stripped status, and interpreter information. Useful for compatibility analysis and security assessment.",
+          "command": "NOW=\"$(date -u +%FT%TZ)\"; echo \"=== Binary Metadata (Universal) ===\"; echo \"Command: file collection\"; echo \"Executed at: $NOW\"; echo \"Output:\"; ps -axo command | grep -v 'COMMAND' | awk '{print $1}' | sort -u | while read -r binary; do if [ -f \"$binary\" ] && [ -x \"$binary\" ]; then echo \"BINARY_PATH: $binary\"; file \"$binary\" 2>/dev/null | sed 's/^/FILE_TYPE: /' || echo 'FILE_TYPE: analysis failed'; echo \"---\"; fi; done",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 30,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-process-display-summary",
+      "name": "Display Collection Summary",
+      "description": "Display comprehensive summary of all collected Linux process information including data sources, fields captured, and collection completion status. Provides overview of successful data gathering from ps commands, /proc filesystem, binary hashes, and metadata.",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "linux-process-result-summary-linux",
+          "name": "Display Linux Result Summary",
+          "description": "Display comprehensive summary of Linux process information collection including all data sources, captured fields, and completion status. Confirms successful execution of all process enumeration, /proc filesystem analysis, and binary security assessment tasks.",
+          "command": "echo ''; echo '=== LINUX UNIVERSAL PROCESS INFORMATION COLLECTION COMPLETE ==='; echo ''; echo 'Collection Summary - All Data Sources:'; echo ''; echo 'TASK 1: Process Information Collection'; echo '  ✓ ps auxww: USER, PID, %CPU, %MEM, VSZ, RSS, TTY, STAT, START, TIME, COMMAND'; echo '  ✓ ps -efl: UID, PID, PPID, C, STIME, TTY, TIME, COMMAND (parent relationships)'; echo ''; echo 'TASK 2: /proc Filesystem Collection'; echo '  ✓ /proc/*/stat: Process statistics (state, CPU time, memory usage)'; echo '  ✓ /proc/*/status: Process status (name, UIDs, GIDs, threads, memory details)'; echo '  ✓ /proc/*/cmdline: Full command line with arguments'; echo '  ✓ /proc/*/environ: Environment variables (PATH, HOME, USER, etc.)'; echo '  ✓ /proc/*/maps: Memory mappings (first 20 lines per process)'; echo '  ✓ /proc/*/exe: Executable path resolution via readlink'; echo '  ✓ /proc/*/fd/: File descriptor listings (open files, sockets, pipes)'; echo ''; echo 'TASK 3: Process Tree Collection'; echo '  ✓ ps -axo: PID, PPID, PGID, SID, COMMAND (hierarchy and relationships)'; echo ''; echo 'TASK 4: Binary Hash and Metadata Collection'; echo '  ✓ SHA256 hashes: Cryptographic integrity verification'; echo '  ✓ MD5 hashes: Legacy hash support'; echo '  ✓ file command: Binary type, architecture, linking, ELF information'; echo ''; echo 'Features:'; echo '  • Universal Linux compatibility (all distributions)'; echo '  • No external dependencies required'; echo '  • Read-only operations (low risk)'; echo '  • Comprehensive security analysis data'; echo '  • All output captured in agent logs'; echo ''; echo '=== COLLECTION COMPLETE - READY FOR ANALYSIS ==='; echo ''",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "slug": "linux-cpu-info",
+  "name": "Linux CPU Information Playbook",
+  "description": "Collect comprehensive CPU information on Linux systems using /proc/cpuinfo, lscpu, dmidecode, and top commands, outputting structured JSON. Note: Commands like numactl and dmidecode may not be installed by default on all distributions, but the playbook handles missing commands  with fallback mechanisms.",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "linux"
+  ],
+  "target_tags": [
+    "linux",
+    "cpu",
+    "hardware"
+  ],
+  "tasks": [
+    {
+      "slug": "linux-cpu-basic",
+      "name": "CPU Basic Information Collection",
+      "description": "Collect CPU model, brand, and architecture information",
+      "timeout_seconds": 5,
+      "actions": [
+        {
+          "slug": "linux-cpu-proc",
+          "name": "CPU /proc/cpuinfo Information",
+          "description": "Get CPU information from /proc/cpuinfo",
+          "command": "cat /proc/cpuinfo",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-cpu-architecture",
+          "name": "CPU Architecture",
+          "description": "Get CPU architecture information (x86_64, aarch64, etc.)",
+          "command": "echo \"Machine: $(uname -m)\" && echo \"Processor: $(uname -p)\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-cpu-ls",
+      "name": "CPU lscpu Information Collection",
+      "description": "Collect detailed CPU information using lscpu command",
+      "timeout_seconds": 5,
+      "actions": [
+        {
+          "slug": "linux-cpu-ls-detailed",
+          "name": "CPU lscpu Detailed Information",
+          "description": "Get comprehensive CPU details using lscpu",
+          "command": "lscpu",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-cpu-ls-extended",
+          "name": "CPU lscpu Extended Information",
+          "description": "Get extended CPU information with all details",
+          "command": "lscpu --extended",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-cpu-frequency",
+      "name": "CPU Frequency Information Collection",
+      "description": "Collect CPU frequency information from various sources",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "linux-cpu-frequency-scaling",
+          "name": "CPU Frequency Scaling Information",
+          "description": "Get CPU frequency scaling information",
+          "command": "find /sys/devices/system/cpu/cpu*/cpufreq/ -name 'scaling_*' -exec echo '{}:' \\; -exec cat {} \\; 2>/dev/null | head -50 || echo 'CPU frequency scaling info not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-cpu-frequency-current",
+          "name": "Current CPU Frequencies",
+          "description": "Get current CPU frequencies for all cores",
+          "command": "grep 'cpu MHz' /proc/cpuinfo || echo 'CPU MHz info not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-cpu-cache",
+      "name": "CPU Cache Information Collection",
+      "description": "Collect CPU cache information from lscpu and /sys",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "linux-cpu-cache-ls",
+          "name": "CPU Cache from lscpu",
+          "description": "Get CPU cache information using lscpu",
+          "command": "lscpu | grep -E \"L[0-9]|cache\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-cpu-cache-sys",
+          "name": "CPU Cache from /sys",
+          "description": "Get CPU cache information from /sys filesystem",
+          "command": "find /sys/devices/system/cpu/cpu0/cache/ -name 'size' -exec echo 'Cache level {}:' \\; -exec cat {} \\; 2>/dev/null || echo 'Cache info not available in /sys'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-cpu-features",
+      "name": "CPU Features and Capabilities Collection",
+      "description": "Collect CPU features, flags, and capabilities information",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "linux-cpu-flags",
+          "name": "CPU Feature Flags",
+          "description": "Get CPU feature flags from /proc/cpuinfo (supports both x86/x64 and ARM)",
+          "command": "grep -E 'flags|Features' /proc/cpuinfo | head -1",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-cpu-vulnerabilities",
+          "name": "CPU Vulnerabilities Status",
+          "description": "Get CPU vulnerability mitigation status",
+          "command": "find /sys/devices/system/cpu/vulnerabilities/ -type f -exec echo 'Vulnerability {}:' \\; -exec cat {} \\; 2>/dev/null || echo 'Vulnerability info not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-cpu-topology",
+      "name": "CPU Topology Information Collection",
+      "description": "Collect detailed CPU topology and NUMA information",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "linux-cpu-topology-sys",
+          "name": "CPU Topology from /sys",
+          "description": "Get CPU topology information from /sys filesystem",
+          "command": "find /sys/devices/system/cpu/cpu*/topology/ -name 'physical_package_id' -o -name 'core_id' -o -name 'thread_siblings_list' | head -20 | while read file; do echo \"$file: $(cat \"$file\" 2>/dev/null)\"; done",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-cpu-numa",
+          "name": "NUMA Information",
+          "description": "Get NUMA topology information if available",
+          "command": "numactl --hardware 2>/dev/null || lscpu | grep -i numa || echo 'NUMA info not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 3,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-cpu-hardware",
+      "name": "Hardware Information Collection",
+      "description": "Collect hardware information using dmidecode and other tools",
+      "timeout_seconds": 10,
+      "actions": [
+        {
+          "slug": "linux-cpu-dmidecode-or",
+          "name": "DMI Processor Information",
+          "description": "Get processor information from DMI (requires root for full info)",
+          "command": "dmidecode -t processor 2>/dev/null || echo 'dmidecode requires root privileges for full information'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": true
+        },
+        {
+          "slug": "linux-cpu-thermal",
+          "name": "CPU Thermal Information",
+          "description": "Get CPU temperature information if available",
+          "command": "find /sys/class/thermal/thermal_zone*/temp -exec echo 'Thermal zone {}:' \\; -exec cat {} \\; 2>/dev/null | head -20 || echo 'Thermal info not available'",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 3,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-cpu-usage",
+      "name": "Current CPU Usage Collection",
+      "description": "Collect current CPU usage and performance information",
+      "timeout_seconds": 25,
+      "actions": [
+        {
+          "slug": "linux-cpu-usage-top",
+          "name": "CPU Usage from top",
+          "description": "Get current CPU usage using top command",
+          "command": "top -bn1 | head -n 15",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-cpu-loadavg",
+          "name": "CPU Load Average",
+          "description": "Get system load average information",
+          "command": "echo \"Load average: $(cat /proc/loadavg)\" && echo \"CPU count: $(nproc)\" && echo \"Uptime: $(uptime)\"",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-cpu-top-consumers",
+          "name": "Top CPU Consuming Processes",
+          "description": "Get top 10 CPU consuming processes",
+          "command": "echo \"=== TOP CPU CONSUMERS ===\" && ps aux --sort=-%cpu | head -10",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        },
+        {
+          "slug": "linux-cpu-usage-by",
+          "name": "CPU Usage by User",
+          "description": "Get CPU usage aggregated by user",
+          "command": "echo \"=== CPU BY USER ===\" && ps aux | awk '{cpu[$1]+=$3} END {for (u in cpu) print u, cpu[u]\"%\"}' | sort -k2 -rn",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 5,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "linux-cpu-show-completion-summary",
+      "name": "Display Collection Summary",
+      "description": "Show summary of collected Linux CPU information",
+      "timeout_seconds": 5,
+      "actions": [
+        {
+          "slug": "linux-cpu-result-summary-linux",
+          "name": "Display Linux CPU Collection Summary",
+          "description": "Show summary of collected Linux CPU information",
+          "command": "echo '=== LINUX CPU INFORMATION COLLECTION COMPLETE ===' && echo '' && echo 'Summary:' && echo \"Comprehensive Linux CPU information collected using /proc/cpuinfo, lscpu, dmidecode, and system tools\" && echo \"- Basic Info: /proc/cpuinfo, uname -m, uname -p\" && echo \"- Detailed Info: lscpu, lscpu --extended\" && echo \"- Frequency: /sys/devices/system/cpu/*/cpufreq/, /proc/cpuinfo cpu MHz\" && echo \"- Cache: lscpu cache info, /sys/devices/system/cpu/cpu0/cache/\" && echo \"- Features: /proc/cpuinfo flags, /sys/devices/system/cpu/vulnerabilities/\" && echo \"- Topology: /sys/devices/system/cpu/*/topology/, numactl --hardware\" && echo \"- Hardware: dmidecode -t processor, /sys/class/thermal/\" && echo \"- Usage: top -bn1, /proc/loadavg, uptime, nproc, top CPU consumers, CPU by user\" && echo '' && echo '=== LINUX CPU COLLECTION COMPLETE ==='",
+          "supported_os": [
+            "linux"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 2,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

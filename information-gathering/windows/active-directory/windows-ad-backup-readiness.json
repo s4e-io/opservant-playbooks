@@ -1,0 +1,78 @@
+{
+  "slug": "windows-ad-backup-readiness",
+  "name": "AD Backup and Recovery Readiness",
+  "description": "Tombstone lifetime, Recycle Bin status, backup metadata, and DSRM configuration",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 180,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "backup",
+    "recovery"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-tombstone-lifetime",
+      "name": "Tombstone Lifetime",
+      "description": "Check tombstone lifetime configuration",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-tombstone-lifetime",
+          "name": "Tombstone lifetime",
+          "description": "Get tombstone lifetime",
+          "command": "powershell -Command \"$domain = (Get-ADDomain).DistinguishedName; $configBase = 'CN=Directory Service,CN=Windows NT,CN=Services,CN=Configuration,'; $configDN = $configBase + $domain; $lifetime = (Get-ADObject -Identity $configDN -Properties tombstoneLifetime).tombstoneLifetime; Write-Output \\\"Tombstone Lifetime: $lifetime days\\\" | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-recycle-bin-status",
+      "name": "AD Recycle Bin Status",
+      "description": "Check if AD Recycle Bin is enabled",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-recycle-bin-status",
+          "name": "Recycle Bin status",
+          "description": "Get Recycle Bin status",
+          "command": "powershell -Command \"try { Get-ADOptionalFeature -Filter {name -like \\u0027Recycle*\\u0027} | Select-Object Name, EnabledScopes | Format-List | Out-String -Width 4096 } catch { Write-Output \\u0027AD Recycle Bin not enabled or not accessible\\u0027 }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-deleted-objects",
+      "name": "Deleted Objects Container",
+      "description": "Check deleted objects",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-deleted-objects-count",
+          "name": "Deleted objects count",
+          "description": "Get deleted objects count",
+          "command": "powershell -Command \"try { $deleted = @(Get-ADObject -Filter {isDeleted -eq $true} -IncludeDeletedObjects -Properties whenChanged -ErrorAction SilentlyContinue); $count = $deleted.Count; Write-Output \\\"Deleted objects in tombstone: $count\\\" | Out-String } catch { Write-Output \\u0027Deleted objects container not accessible\\u0027 }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

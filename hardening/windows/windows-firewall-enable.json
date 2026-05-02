@@ -1,0 +1,73 @@
+{
+  "slug": "windows-firewall-enable",
+  "name": "Windows Firewall Enable",
+  "description": "Enables all three Windows Firewall profiles (Domain, Private, Public) and sets the default inbound action to Block on each profile.",
+  "risk_level": "medium",
+  "risk_score": 4,
+  "timeout_seconds": 60,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "windows",
+    "hardening",
+    "firewall"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-network-firewall-enable-all",
+      "name": "Enable All Firewall Profiles",
+      "description": "Enables Domain, Private, and Public firewall profiles with default inbound block.",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-network-fw-enable-domain",
+          "name": "Enable Domain Profile",
+          "command": "netsh advfirewall set domainprofile state on && netsh advfirewall set domainprofile firewallpolicy blockinbound,allowoutbound",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "rollback_command": "netsh advfirewall set domainprofile state off",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-network-fw-enable-private",
+          "name": "Enable Private Profile",
+          "command": "netsh advfirewall set privateprofile state on && netsh advfirewall set privateprofile firewallpolicy blockinbound,allowoutbound",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "rollback_command": "netsh advfirewall set privateprofile state off",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-network-fw-enable-public",
+          "name": "Enable Public Profile",
+          "command": "netsh advfirewall set publicprofile state on && netsh advfirewall set publicprofile firewallpolicy blockinbound,allowoutbound",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "medium",
+          "timeout_seconds": 15,
+          "rollback_command": "netsh advfirewall set publicprofile state off",
+          "requires_admin": true
+        },
+        {
+          "slug": "windows-network-fw-verify",
+          "name": "Verify Firewall Enabled",
+          "command": "netsh advfirewall show allprofiles state",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 10,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "slug": "windows-ad-dns-integration",
+  "name": "AD DNS Integration Analysis",
+  "description": "AD-integrated DNS zones, SRV records, forwarders, and DNS configuration analysis",
+  "risk_level": "low",
+  "risk_score": 1,
+  "timeout_seconds": 240,
+  "supported_os": [
+    "windows"
+  ],
+  "target_tags": [
+    "active-directory",
+    "dns",
+    "srv-records"
+  ],
+  "tasks": [
+    {
+      "slug": "windows-dns-zones",
+      "name": "DNS Zones Inventory",
+      "description": "Enumerate AD-integrated DNS zones",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-dns-zones",
+          "name": "DNS zones",
+          "description": "Get DNS zones",
+          "command": "powershell -Command \"try { Get-DnsServerZone | Select-Object ZoneName, ZoneType, DynamicUpdate, ReplicationScope | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'DNS Server module not available' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 20,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-srv-records",
+      "name": "SRV Records Verification",
+      "description": "Verify critical SRV records",
+      "timeout_seconds": 80,
+      "actions": [
+        {
+          "slug": "windows-ldap-srv",
+          "name": "LDAP SRV records",
+          "description": "Check LDAP SRV records",
+          "command": "powershell -Command \"$domain = (Get-ADDomain).DNSRoot; nslookup -type=SRV _ldap._tcp.$domain 2>&1\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-kerberos-srv",
+          "name": "Kerberos SRV records",
+          "description": "Check Kerberos SRV records",
+          "command": "powershell -Command \"$domain = (Get-ADDomain).DNSRoot; nslookup -type=SRV _kerberos._tcp.$domain 2>&1\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        },
+        {
+          "slug": "windows-gc-srv",
+          "name": "Global Catalog SRV records",
+          "description": "Check Global Catalog SRV records",
+          "command": "powershell -Command \"$domain = (Get-ADDomain).DNSRoot; nslookup -type=SRV _gc._tcp.$domain 2>&1\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-dns-forwarders",
+      "name": "DNS Forwarders Configuration",
+      "description": "Check DNS forwarders and conditional forwarders",
+      "timeout_seconds": 60,
+      "actions": [
+        {
+          "slug": "windows-dns-forwarders",
+          "name": "DNS forwarders",
+          "description": "Get DNS forwarders",
+          "command": "powershell -Command \"try { Get-DnsServerForwarder | Select-Object IPAddress, EnableReordering | Format-Table -AutoSize | Out-String -Width 4096 } catch { Write-Output 'DNS forwarders not accessible' }\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-dns-summary",
+      "name": "DNS Configuration Summary",
+      "description": "DNS summary",
+      "timeout_seconds": 40,
+      "actions": [
+        {
+          "slug": "windows-dns-summary",
+          "name": "DNS summary",
+          "description": "DNS summary",
+          "command": "powershell -Command \"Write-Output '=== AD DNS SUMMARY ==='; try { $zones = (Get-DnsServerZone).Count; Write-Output \"Total DNS Zones: $zones\" } catch { Write-Output 'DNS data not available' }; Write-Output '=== END ===' | Out-String\"",
+          "supported_os": [
+            "windows"
+          ],
+          "risk_level": "low",
+          "timeout_seconds": 15,
+          "requires_admin": false
+        }
+      ]
+    }
+  ]
+}
